@@ -194,7 +194,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <div id="kwList" style="margin-top:14px"></div>
   <div class="row" style="margin-top:14px"><button id="kwReset">키워드 처음 상태로</button></div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
-  <div class="block"><h2>사용법</h2><ol class="help">
+  <div class="block"><h2>사용법</h2><p class="muted" id="ver"></p><ol class="help">
     <li>월간 목표에서 이번 달 집중 목표 3가지를 목표, 기한, 횟수로 적습니다.</li>
     <li>요일별 목표를 하루 3칸까지 적습니다. 주간 화면 위쪽에 자동으로 나타나고, 어느 쪽에서 고쳐도 같이 바뀝니다.</li>
     <li>주간 화면의 목표 칸에 30분 단위로 시간을 계획합니다. 표준계획이나 지난주 목표를 불러온 뒤 고치면 빠릅니다.</li>
@@ -232,6 +232,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
+const VER='20261230.001344';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -578,10 +579,17 @@ function refresh(){if(V.tab=='week'){chips();weekSummary()}if(['week','month','t
 function toNow(){const x=$('#gWeek .nowr'),w=$('#gWeek');if(x)w.scrollTop=Math.max(0,x.parentNode.offsetTop-w.clientHeight/2)}
 function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','setup'].includes(h)?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='week')toNow();scrollTo(0,0)}
 addEventListener('hashchange',route);
+$('#ver').textContent='사이트 버전 '+VER;
 $('#wSel').innerHTML=WEEKS.map((w,i)=>`<option value="${i}">${i+1}주 (${md(w)}~${md(add(w,6))})</option>`).join('');
 $('#mSel').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">2027년 ${i+1}월</option>`).join('');
 setInterval(()=>{const k=key(new Date);if(k!=T){T=k;if(!editing&&!['keywords','setup'].includes(V.tab))render()}},60000);
-route();connect();
+/* ---------- 새 버전 알림: 배포되면 열어 둔 화면에도 알려 줍니다 ---------- */
+let vT=0;
+async function checkVer(){if(!location.protocol.startsWith('http')||Date.now()-vT<300000||document.hidden)return;vT=Date.now();
+  try{const t=await(await fetch(location.pathname+'?check='+vT,{cache:'no-store'})).text(),v=t.match(/const VER='([\w.-]+)';\/\*VER\*\//)?.[1];
+    if(v&&v>VER){clearTimeout(toT);const b=$('#toast'),s=document.createElement('span'),u=document.createElement('button');s.textContent='사이트가 새 버전으로 바뀌었습니다.';u.id='reloadBtn';u.textContent='새로고침';u.onclick=()=>{if(editing)commit();writeLocal();location.replace(location.pathname+'?v='+v+location.hash)};b.replaceChildren(s,u);b.hidden=false}}catch{}}
+addEventListener('visibilitychange',checkVer);setInterval(checkVer,60000);
+route();connect();checkVer();
 }
 </script>
 </body>
