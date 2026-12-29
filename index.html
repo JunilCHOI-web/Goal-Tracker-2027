@@ -116,13 +116,15 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <div class="chips" id="wChips" aria-label="빠른 입력"></div>
   <div class="gridwrap" id="gWeek"></div>
   <style>
-  .sum{margin-top:22px}.sum table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
-  .sum th,.sum td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:var(--bg);font-weight:400}
-  .sum .name{text-align:left;position:sticky;left:0;z-index:1;font-weight:600}.sum thead th{font-size:14px;font-weight:700;border-bottom:2px solid var(--ink)}.sum thead small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
-  .sum td small{color:var(--sub);font-size:13px}.sum .tot{border-left:1px solid var(--line)}.sum tfoot>tr>*{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
-  @media(max-width:600px){.sum th,.sum td{padding:8px 7px;font-size:14px}}
+  .sum{margin-top:14px}.sum>.row{gap:2px 14px}.sum h2{font-size:17px}
+  .bars6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;margin-top:4px}
+  .b6{display:grid;grid-template-columns:106px minmax(0,1fr) 104px 46px;gap:10px;align-items:center;height:28px;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .b6>:first-child{font-weight:600}.b6>:nth-child(n+3){text-align:right}.b6 small{color:var(--sub);font-size:13px}
+  .b6 .t{position:relative;height:14px;border-radius:3px;background:var(--soft)}.b6 .t i{position:absolute;left:0;top:0;height:14px;border-radius:0 3px 3px 0}.b6 .t .p{opacity:.28}.b6 .t .x{top:3px;height:8px}
+  @media(max-width:900px){.bars6{grid-template-columns:minmax(0,1fr)}.b6{height:26px}}
+  @media(max-width:480px){.b6{grid-template-columns:100px minmax(0,1fr) 88px 42px;gap:7px}}
   </style>
-  <div class="sum"><h2 id="wSumT"></h2><p class="muted">시간 단위, 굵은 숫자가 실행이고 뒤가 목표입니다.</p><div class="scroll" id="wSum"></div></div>
+  <div class="sum"><div class="row"><h2 id="wSumT"></h2><p class="muted">진한 막대가 실행, 옅은 막대가 목표</p></div><div class="bars6" id="wSum"></div></div>
 </section>
 
 <style>
@@ -146,7 +148,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <p class="muted">하루 3칸, 중요한 것을 위로. 주간 화면 맨 위에 그대로 표시됩니다.</p>
     <span class="row push"><button data-act="undo">되돌리기</button><button data-act="redo">다시</button></span></div>
   <div class="gridwrap" id="gMonth"></div>
-  <div class="sum"><h2 id="mSumT"></h2><p class="muted">시간은 주간 화면에 적은 내용 중 이 달 날짜만 더한 값입니다. 굵은 숫자가 실행이고 뒤가 목표입니다.</p><div class="scroll" id="mSum"></div></div>
+  <div class="sum"><div class="row"><h2 id="mSumT"></h2><p class="muted">진한 막대가 실행, 옅은 막대가 목표. 주간 화면에 적은 시간 중 이 달 날짜만 더합니다.</p></div><div class="bars6" id="mSum"></div></div>
 </section>
 
 <style>
@@ -241,7 +243,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.004928';/*VER*/
+const VER='20261230.005221';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -476,20 +478,12 @@ function agg(w){if(agC.v!=S.ver)agC={v:S.ver};return agC[w]??=(()=>{const z=()=>
   for(const k in doc){if(k[9]!='s')continue;const c=classify(doc[k]);if(!c)continue;const s=k[0];o[s][c.cat]++;if(s=='a'){o.total++;if(c.cat=='none')o.un[c.kw]=(o.un[c.kw]||0)+1;else{const q=c.cat+'|'+c.kw;o.kw[q]=(o.kw[q]||0)+1}}}return o})()}
 /* ---------- 주간·월간 화면 아래의 분류별 요약 ---------- */
 let dyC={v:-1};
-function dayAgg(d){const k=key(d);if(dyC.v!=S.ver)dyC={v:S.ver};return dyC[k]??=(()=>{const o={},doc=S.docs[wdoc(d)]||{};
-  for(const s of['p','a']){const h={},g={};for(let i=0;i<48;i++){const c=classify(doc[s+k+'s'+i]);if(c)h[c.cat]=(h[c.cat]||0)+1}for(let i=0;i<3;i++){const c=classify(doc[s+k+'g'+i]);if(c)g[c.cat]=(g[c.cat]||0)+1}o[s]=h;o['g'+s]=g}return o})()}
-/* cols: [{t:머리글, days:[날짜]}], all: 합계에 넣을 날짜, goals: 요일별 목표 개수 열을 보일지 */
-function sumTable(el,cols,all,goals){
-  const n=(days,f,c)=>days.reduce((s,d)=>{const h=dayAgg(d)[f];return s+(c?h[c]||0:Object.values(h).reduce((x,y)=>x+y,0))},0);
-  const pair=(a,p,u=hrs)=>a||p?`<b>${u(a)}</b> <small>/ ${u(p)}</small>`:'<small>–</small>';
-  const ids=[...CATS.map(c=>c.id),...(['p','a','gp','ga'].some(f=>n(all,f,'none'))?['none']:[])];
-  const row=(c,head)=>`<tr>${head}${goals?`<td>${pair(n(all,'ga',c),n(all,'gp',c),String)}</td>`:''}${cols.map(x=>`<td>${pair(n(x.days,'a',c),n(x.days,'p',c))}</td>`).join('')}<td class="tot">${pair(n(all,'a',c),n(all,'p',c))}</td><td><b>${pct(n(all,'a',c),n(all,'p',c))}</b></td></tr>`;
-  const x=el.scrollLeft;
-  el.innerHTML=`<table><thead><tr><th class="name">분류</th>${goals?'<th>요일별 목표<small>개수</small></th>':''}${cols.map(x=>`<th class="${x.c||''}">${x.t}</th>`).join('')}<th class="tot">합계</th><th>달성률</th></tr></thead><tbody>${ids.map(c=>row(c,`<th class="name"><i class="sw" style="background:var(--${c=='none'?'s-none':'c-'+c})"></i> ${NAME[c]}</th>`)).join('')}</tbody><tfoot>${row('','<th class="name">합계</th>')}</tfoot></table>`;el.scrollLeft=x}
-function weekSum(){const ds=weekDays(V.w),one=V.wm=='day';$('#wSumT').textContent=`${V.w+1}주 분류별 시간`;
-  sumTable($('#wSum'),(one?[ds[V.day]]:ds).map(d=>({t:`${d.getMonth()+1}/${d.getDate()} ${DOW[d.getDay()]}`,c:dcls(d),days:[d]})),ds)}
-function monthSum(){const inM=d=>d.getFullYear()==2027&&d.getMonth()+1==V.m,cols=monthWeeks().map(w=>{const ds=Array.from({length:7},(_,i)=>add(w,i)).filter(inM);return{t:`${weekOf(w)+1}주<small>${ds.length>1?ds[0].getDate()+'~':''}${ds.at(-1).getDate()}일</small>`,days:ds}});
-  $('#mSumT').textContent=`${V.m}월 분류별 시간`;sumTable($('#mSum'),cols,cols.flatMap(c=>c.days),true)}
+function dayAgg(d){const k=key(d);if(dyC.v!=S.ver)dyC={v:S.ver};return dyC[k]??=(()=>{const o={p:{},a:{}},doc=S.docs[wdoc(d)]||{};
+  for(const f in o)for(let i=0;i<48;i++){const c=classify(doc[f+k+'s'+i]);if(c)o[f][c.cat]=(o[f][c.cat]||0)+1}return o})()}
+function sumBars(el,days){const n=(f,c)=>days.reduce((s,d)=>s+(dayAgg(d)[f][c]||0),0),R=[...CATS.map(c=>c.id),'none'].map(c=>({c,p:n('p',c),a:n('a',c)})).filter(r=>r.c!='none'||r.p||r.a),mx=Math.max(1,...R.flatMap(r=>[r.p,r.a]));
+  el.innerHTML=R.map(({c,p,a})=>`<div class="b6" title="${NAME[c]}: 실행 ${hrs(a)}시간, 목표 ${hrs(p)}시간"><span>${NAME[c]}</span><div class="t"><i class="p" style="width:${p/mx*100}%;background:var(--s-${c})"></i><i class="x" style="width:${a/mx*100}%;background:var(--s-${c})"></i></div><span><b>${hrs(a)}</b> <small>/ ${hrs(p)}시간</small></span><b>${pct(a,p)}</b></div>`).join('')}
+function weekSum(){const ds=weekDays(V.w),one=V.wm=='day',d=ds[V.day];$('#wSumT').textContent=(one?`${md(d)} ${DOW[d.getDay()]}요일`:`${V.w+1}주`)+' 분류별 시간';sumBars($('#wSum'),one?[d]:ds)}
+function monthSum(){$('#mSumT').textContent=`${V.m}월 분류별 시간`;sumBars($('#mSum'),Array.from({length:D(2027,V.m+1,0).getDate()},(_,i)=>D(2027,V.m,i+1)))}
 const FAV=['수면','준비','이동','업무','식사','독서','강의','임장','전화임장','매물임장','임보','조모임','복기','운동','휴식','가족'];
 function chips(){const n={};for(const d in S.docs)if(d[0]=='w')for(const k in S.docs[d])if(k[9]=='s'){const v=S.docs[d][k];n[v]=(n[v]||0)+1}
   const top=Object.keys(n).sort((a,b)=>n[b]-n[a]).filter(x=>x.length<14).slice(0,12),all=[...new Set([...top,...FAV])].slice(0,22);
