@@ -72,7 +72,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .g thead th,.g thead td{position:sticky;z-index:3}
 .g thead tr:nth-child(1)>*{top:0;height:28px}.g thead tr:nth-child(2)>*{top:28px;height:34px}
 .g thead tr:nth-child(3)>*{top:62px}.g thead tr:nth-child(4)>*{top:88px}.g thead tr:nth-child(5)>*{top:114px;border-bottom:2px solid var(--ink)}
-.g .tm{position:sticky;left:0;z-index:2;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px;padding-right:7px}
+.g .tc{width:98px}.g .tm{position:sticky;left:0;z-index:2;white-space:nowrap;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums;font-size:13px;padding-right:7px}
 .g thead .tm{z-index:4}.g .tm2{position:static;z-index:auto}.g thead .tm2{position:sticky;z-index:3}
 .g .side{background:var(--bar);color:#fff;font-size:14px;font-weight:700;border-color:var(--bar)}
 .g .d{background:var(--soft);font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap}.g .d small{font-weight:500;font-size:13px;margin-left:3px}
@@ -197,7 +197,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <div class="block"><h2>사용법</h2><p class="muted" id="ver"></p><ol class="help">
     <li>월간 목표에서 이번 달 집중 목표 3가지를 목표, 기한, 횟수로 적습니다.</li>
     <li>요일별 목표를 하루 3칸까지 적습니다. 주간 화면 위쪽에 자동으로 나타나고, 어느 쪽에서 고쳐도 같이 바뀝니다.</li>
-    <li>주간 화면의 목표 칸에 30분 단위로 시간을 계획합니다. 표준계획이나 지난주 목표를 불러온 뒤 고치면 빠릅니다.</li>
+    <li>주간 화면의 목표 칸에 시간을 계획합니다. 오전 7시부터 다음 날 오전 2시까지는 30분, 그 밖의 시간은 1시간 단위입니다. 표준계획이나 지난주 목표를 불러온 뒤 고치면 빠릅니다.</li>
     <li>하루를 보낸 뒤 실행 칸을 적습니다. 계획대로 한 날은 날짜 옆 ‘목표대로’를 누르세요.</li>
     <li>통계에서 주별 투자 시간과 키워드별 실적을 확인합니다.</li>
   </ol><p class="muted" style="margin-top:10px">단축키: 방향키 이동, Shift+방향키 범위, Enter·F2 고치기, Delete 지우기, Ctrl+C·V·X, Ctrl+Z·Y, Ctrl+D 아래로 채우기. 선택 칸 모서리의 점을 끌어도 채워집니다.</p></div>
@@ -232,7 +232,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.001344';/*VER*/
+const VER='20261230.002358';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -243,6 +243,9 @@ const HOL={20270101:'신정',20270206:'설 연휴',20270207:'설날',20270208:'�
 const dcls=d=>HOL[key(d)]||!d.getDay()?'sun':d.getDay()==6?'sat':'';
 const weekOf=d=>{const s=key(add(d,-d.getDay())),i=WEEKS.findIndex(w=>key(w)==s);return i<0?(d<WEEKS[0]?0:52):i};
 const SLOTS=48,slotT=i=>{const m=(300+i*30)%1440;return p2(m/60|0)+':'+p2(m%60)};
+/* 기록은 늘 30분 칸(0~47)으로 저장하고, 화면의 줄만 묶습니다: 05~07시와 02~05시는 1시간, 나머지는 30분 */
+const ROWS=[];for(let i=0;i<SLOTS;){const n=i<4||i>=42?2:1;ROWS.push({s:i,n});i+=n}
+const rowOf=s=>ROWS.findIndex(r=>s>=r.s&&s<r.s+r.n),rowT=r=>slotT(r.s)+'~'+slotT(r.s+r.n),hourEnd=r=>(r.s+r.n)%2==0;
 const md=d=>d.getMonth()+1+'월 '+d.getDate()+'일',wdoc=d=>'w'+key(add(d,-d.getDay()));
 
 /* ---------- 분류와 키워드 ---------- */
@@ -366,7 +369,9 @@ let G=null,sel={r:0,c:0,r2:0,c2:0},editing=false,ranging=false;
 const ed=document.createElement('input');ed.id='ed';ed.type='text';ed.autocomplete='off';ed.setAttribute('aria-label','선택한 칸 입력');
 const fh=document.createElement('div');fh.id='fh';
 const td=(r,c)=>G.tds[r]?.[c];
-const val=(r,c)=>G.val?G.val(r,c):S.get(...G.at(r,c))??'';
+/* at(r,c)는 그 칸이 차지하는 저장 자리 목록. 1시간 칸의 앞뒤 30분이 다르면 둘 다 보여 줍니다 */
+const val=(r,c)=>[...new Set(G.at(r,c).map(a=>(G.get?G.get(...a):S.get(...a))??'').filter(Boolean))].join(' / ');
+const wr=(r,c,v)=>G.at(r,c).map(a=>[...a,v]);
 function mount(g){
   const keep=G?.el==g.el,sc=[g.el.scrollLeft,g.el.scrollTop];
   ed.remove();fh.remove();editing=false;ed.classList.remove('on');ed.value='';G=g;g.el.innerHTML=g.html;g.tds=[];
@@ -383,7 +388,7 @@ function drawSel(scroll){if(!G)return;for(const x of G.el.querySelectorAll('.sel
   const[a,b,d,e]=box();if(multi())for(let r=a;r<=d;r++)for(let c=b;c<=e;c++)td(r,c)?.classList.add('sel');
   const x=td(sel.r,sel.c);x?.classList.add('act');if(x&&ed.parentNode!=x){const had=document.activeElement==ed;x.append(ed);if(had)grab()}td(d,e)?.append(fh);
   if(scroll)reveal(td(sel.r2,sel.c2))}
-function reveal(x){if(!x||x.closest('thead'))return;const w=G.el,a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0),left=a.left+52;
+function reveal(x){if(!x||x.closest('thead'))return;const w=G.el,a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0),left=a.left+(w.querySelector('.tm')?.offsetWidth||0);
   if(b.top<top)w.scrollTop-=top-b.top;else if(b.bottom>a.bottom-14)w.scrollTop+=b.bottom-a.bottom+14;
   if(b.left<left)w.scrollLeft-=left-b.left;else if(b.right>a.right-14)w.scrollLeft+=b.right-a.right+14}
 const grab=()=>ed.focus({preventScroll:true});
@@ -391,7 +396,7 @@ function pick(r,c,ext){if(!ext){sel.r=r;sel.c=c}sel.r2=r;sel.c2=c;drawSel(true)}
 function startEdit(v){editing=true;ed.classList.add('on');if(v!=null)ed.value=v;grab()}
 function commit(){if(!editing)return;editing=false;const v=ed.value.trim();ed.value='';ed.classList.remove('on');fillSel(v)}
 function cancel(){editing=false;ed.value='';ed.classList.remove('on');paint();drawSel()}
-function fillSel(v){const[a,b,d,e]=box(),ch=[];for(let r=a;r<=d;r++)for(let c=b;c<=e;c++)ch.push([...G.at(r,c),v]);S.apply(ch)}
+function fillSel(v){const[a,b,d,e]=box(),ch=[];if(!multi()&&v===val(a,b))return refresh();for(let r=a;r<=d;r++)for(let c=b;c<=e;c++)ch.push(...wr(r,c,v));S.apply(ch)}
 ed.addEventListener('input',e=>{if(!editing){editing=true;ed.classList.add('on')}const x=ed.parentNode,k=classify(ed.value);if(x){for(const c of CATS)x.classList.remove('c-'+c.id);if(k&&k.cat!='none')x.classList.add('c-'+k.cat);ed.style.background=k&&k.cat!='none'?`var(--c-${k.cat})`:''}});
 ed.addEventListener('blur',()=>{commit();ed.style.background=''});
 /* 한글 조합 중 Enter/Tab: 조합이 끝난 뒤 한 번만 이동 */
@@ -409,18 +414,18 @@ ed.addEventListener('keydown',e=>{
   const A={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],PageDown:[12,0],PageUp:[-12,0]}[k];if(A)return go(m?A[0]*99:A[0],m?A[1]*99:A[1],e.shiftKey);
   if(m){const l=k.toLowerCase();if(l=='z'){e.preventDefault();doUndo(e.shiftKey)}else if(l=='y'){e.preventDefault();doUndo(true)}
     else if(l=='a'){e.preventDefault();sel={r:0,c:0,r2:G.rows-1,c2:G.cols-1};drawSel()}
-    else if(l=='d'){e.preventDefault();const[a,b,d,f]=box(),ch=[];for(let r=a+1;r<=d;r++)for(let c=b;c<=f;c++)ch.push([...G.at(r,c),val(a,c)]);S.apply(ch)}}});
+    else if(l=='d'){e.preventDefault();const[a,b,d,f]=box(),ch=[];for(let r=a+1;r<=d;r++)for(let c=b;c<=f;c++)ch.push(...wr(r,c,val(a,c)));S.apply(ch)}}});
 const tsv=()=>{const[a,b,d,e]=box();return Array.from({length:d-a+1},(_,r)=>Array.from({length:e-b+1},(_,c)=>val(a+r,b+c)).join('\t')).join('\n')};
 for(const t of['copy','cut'])ed.addEventListener(t,e=>{if(editing)return;e.preventDefault();e.clipboardData.setData('text/plain',tsv());if(t=='cut')fillSel('')});
 function parseTSV(s){const out=[[]];let i=0,c='',q=false;s=s.replace(/\r\n?/g,'\n').replace(/\n$/,'');for(;i<s.length;i++){const x=s[i];if(q){if(x=='"'){if(s[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"'&&!c)q=true;else if(x=='\t'){out.at(-1).push(c);c=''}else if(x=='\n'){out.at(-1).push(c);c='';out.push([])}else c+=x}out.at(-1).push(c);return out.map(r=>r.map(v=>v.replace(/\s*\n\s*/g,' ').trim()))}
 ed.addEventListener('paste',e=>{if(editing)return;e.preventDefault();const t=e.clipboardData.getData('text/plain');if(!t)return;const A=parseTSV(t),[a,b,d,f]=box(),ch=[];
   const RX=/^(\d\d?):(\d\d)\s*~\s*(\d\d?):(\d\d)$/;
-  if(G.slot!=null&&A.filter(r=>RX.test(r[0])).length>1){ /* 시간 열까지 복사한 경우: 시각에 맞춰 배치 */
+  if(G.slot&&A.filter(r=>RX.test(r[0])).length>1){ /* 시간 열까지 복사한 경우: 시각에 맞춰 배치 */
     const R=A.filter(r=>RX.test(r[0])),off=R.every(r=>!r[1])?2:1,c0=b-(G.colInSide?G.colInSide(b):0);
-    for(const r of R){const m=r[0].match(RX),s=((+m[1]%24)*2+(+m[2]>=30)+38)%48;let n=(((+m[3]%24)*2+(+m[4]>=30)+38)%48)-s;if(n<0)n+=48;for(let i=0;i<n;i++)for(let j=off;j<r.length&&c0+j-off<G.cols&&s+i<48;j++)ch.push([...G.at(G.slot+s+i,c0+j-off),r[j]])}
+    for(const r of R){const m=r[0].match(RX),s=((+m[1]%24)*2+(+m[2]>=30)+38)%48;let n=(((+m[3]%24)*2+(+m[4]>=30)+38)%48)-s;if(n<0)n+=48;for(let i=0;i<n;i++)for(let j=off;j<r.length&&c0+j-off<G.cols&&s+i<48;j++)ch.push([...G.slot(s+i,c0+j-off),r[j]])}
     S.apply(ch);return toast('시간에 맞춰 붙여넣었습니다.',true)}
   const h=Math.max(A.length,A.length==1?d-a+1:0),w=Math.max(A[0].length,A[0].length==1?f-b+1:0);
-  for(let r=0;r<h&&a+r<G.rows;r++){const src=A[r%A.length];for(let c=0;c<w&&b+c<G.cols;c++)ch.push([...G.at(a+r,b+c),src[c%A[0].length]??''])}
+  for(let r=0;r<h&&a+r<G.rows;r++){const src=A[r%A.length];for(let c=0;c<w&&b+c<G.cols;c++)ch.push(...wr(a+r,b+c,src[c%A[0].length]??''))}
   sel={r:a,c:b,r2:Math.min(G.rows-1,a+h-1),c2:Math.min(G.cols-1,b+w-1)};S.apply(ch);drawSel()});
 /* 마우스: 드래그 선택, 모서리 점 끌어 채우기 / 터치: 한 번 눌러 선택, 다시 눌러 입력 */
 let drag=null,touchT=false;
@@ -432,7 +437,7 @@ document.addEventListener('pointermove',e=>{if(!drag)return;const p=cellAt(e);if
   if(drag.fill){const[a,b,d,f]=drag.fill,dn=p[0]>d?p[0]-d:p[0]<a?p[0]-a:0,rt=p[1]>f?p[1]-f:p[1]<b?p[1]-b:0;const v=Math.abs(dn)>=Math.abs(rt);sel={r:v&&dn<0?a+dn:a,c:!v&&rt<0?b+rt:b,r2:v&&dn>0?d+dn:d,c2:!v&&rt>0?f+rt:f};drawSel()}
   else if(p[0]!=sel.r2||p[1]!=sel.c2)pick(...p,true)});
 document.addEventListener('pointerup',()=>{if(drag?.fill){const[a,b,d,f]=drag.fill,[A,B,X,Y]=box(),h=d-a+1,w=f-b+1,ch=[],mod=(n,m)=>((n%m)+m)%m,src=(r,c)=>val(a+mod(r-a,h),b+mod(c-b,w));
-    for(let r=A;r<=X;r++)for(let c=B;c<=Y;c++)if(r<a||r>d||c<b||c>f)ch.push([...G.at(r,c),src(r,c)]);S.apply(ch);grab()}drag=null});
+    for(let r=A;r<=X;r++)for(let c=B;c<=Y;c++)if(r<a||r>d||c<b||c>f)ch.push(...wr(r,c,src(r,c)));S.apply(ch);grab()}drag=null});
 document.addEventListener('dblclick',e=>{const x=e.target.closest?.('td[data-r]');if(x&&G?.el.contains(x)&&!editing&&!touchT)startEdit(val(sel.r,sel.c))});
 document.addEventListener('click',e=>{if(!touchT)return;const x=e.target.closest?.('td[data-r]');if(!x||!G?.el.contains(x)||(editing&&x.contains(ed)))return;const r=+x.dataset.r,c=+x.dataset.c;
   if(!ranging&&r==sel.r&&c==sel.c&&!multi()&&x.dataset.tap){startEdit(val(r,c));return}commit();for(const y of G.el.querySelectorAll('[data-tap]'))delete y.dataset.tap;pick(r,c,ranging);x.dataset.tap=1});
@@ -450,10 +455,10 @@ function mountWeek(){
   const side=both?`<tr><th class="tm side"></th><th class="side" colspan="7">목표</th><th class="gap"></th><th class="side" colspan="8">실행</th></tr>`:V.wm=='day'?`<tr><th class="tm side"></th><th class="side">목표</th><th class="side">실행</th></tr>`:`<tr><th class="tm side"></th><th class="side" colspan="7">${L[V.wm]}</th></tr>`;
   const head=line(([s,d])=>`<th class="d ${key(d)==T?'today':dcls(d)}" title="${esc(HOL[key(d)]||'')}">${V.wm=='day'?md(d):d.getMonth()+1+'/'+d.getDate()} ${DOW[d.getDay()]}<small>${HOL[key(d)]||''}</small>${s=='a'?`<button data-copy="${key(d)}" tabindex="-1">목표대로</button>`:''}</th>`,t0(''));
   const goals=[0,1,2].map(r=>`<tr><th class="tm">목표 ${r+1}</th>${line((c,i)=>cell(r,i),t0('실행 '+(r+1)))}</tr>`).join('');
-  const body=Array.from({length:SLOTS},(_,i)=>`<tr class="${i%2?'hh':'h'}"><th class="tm" title="${slotT(i)}~${slotT(i+1)}">${slotT(i)}</th>${line((c,j)=>cell(i+3,j,i==ns&&key(c[1])==nowK?'nowr':''),t0(slotT(i)))}</tr>`).join('');
-  const cg=`<col style="width:50px">`+cols.map((_,i)=>(both&&i==7?'<col style="width:10px"><col style="width:50px">':'')+'<col>').join('');
-  mount({el:$('#gWeek'),rows:51,cols:n,block:3,slot:3,colInSide:c=>V.wm=='day'?0:c%7,at:(r,c)=>ck(cols[c][0],cols[c][1],r),
-    html:`<table class="g" style="min-width:${both?1210:V.wm=='day'?0:640}px"><colgroup>${cg}</colgroup><thead>${side}<tr><th class="tm"></th>${head}</tr>${goals}</thead><tbody>${body}</tbody></table>`})}
+  const body=ROWS.map((w,i)=>`<tr class="${hourEnd(w)?'hh':'h'}"><th class="tm">${rowT(w)}</th>${line((c,j)=>cell(i+3,j,i==rowOf(ns)&&key(c[1])==nowK?'nowr':''),t0(rowT(w)))}</tr>`).join('');
+  const cg=`<col class="tc">`+cols.map((_,i)=>(both&&i==7?'<col style="width:10px"><col class="tc">':'')+'<col>').join('');
+  mount({el:$('#gWeek'),rows:3+ROWS.length,cols:n,block:3,slot:(s,c)=>ck(cols[c][0],cols[c][1],s+3),colInSide:c=>V.wm=='day'?0:c%7,at:(r,c)=>{const[sd,d]=cols[c];if(r<3)return[ck(sd,d,r)];const w=ROWS[r-3];return Array.from({length:w.n},(_,i)=>ck(sd,d,w.s+i+3))},
+    html:`<table class="g" style="min-width:${both?1250:V.wm=='day'?0:640}px"><colgroup>${cg}</colgroup><thead>${side}<tr><th class="tm"></th>${head}</tr>${goals}</thead><tbody>${body}</tbody></table>`})}
 const hrs=n=>(n/2).toLocaleString('ko-KR',{maximumFractionDigits:1}),pct=(a,p)=>p?Math.round(a/p*100)+'%':'–';
 let agC={v:-1};
 function agg(w){if(agC.v!=S.ver)agC={v:S.ver};return agC[w]??=(()=>{const z=()=>({inv:0,share:0,work:0,health:0,rel:0,etc:0,none:0}),o={p:z(),a:z(),kw:{},un:{},total:0},doc=S.docs['w'+key(WEEKS[w])]||{};
@@ -481,7 +486,7 @@ function renderMonth(){$('#mSel').value=V.m;$('#mPrev').disabled=V.m==1;$('#mNex
   const html=`<table class="g" style="min-width:${both?1240:680}px"><colgroup><col style="width:50px">${sides.map((_,i)=>(i?'<col style="width:10px">':'')+'<col>'.repeat(7)).join('')}</colgroup><thead><tr><th class="tm side"></th>${sides.map((s,i)=>(i?'<th class="gap"></th>':'')+`<th class="side" colspan="7">${V.m}월 ${L[s]}</th>`).join('')}</tr><tr><th class="tm"></th>${sides.map((_,i)=>(i?'<th class="gap"></th>':'')+dow).join('')}</tr></thead><tbody>`+
   ws.map((w,wi)=>{const ds=Array.from({length:7},(_,i)=>add(w,i)),out=d=>d.getMonth()+1!=V.m||d.getFullYear()!=2027;
     return`<tr><th class="tm wk" rowspan="4" title="주간 화면 열기"><button data-week="${weekOf(w)}" style="border:0;background:none;padding:0;font-size:13px">${weekOf(w)+1}주</button></th>${sides.map((_,i)=>(i?'<th class="gap"></th>':'')+ds.map(d=>`<th class="d ${key(d)==T?'today':dcls(d)}"${out(d)?' style="opacity:.55"':''}>${d.getMonth()+1}/${d.getDate()}<small>${HOL[key(d)]||''}</small></th>`).join('')).join('')}</tr>`+[0,1,2].map(r=>`<tr class="${r==2?'hh':''}">${sides.map((_,i)=>(i?'<th class="gap"></th>':'')+ds.map((d,j)=>cell(wi*3+r,i*7+j,out(d)?'out':'')).join('')).join('')}</tr>`).join('')}).join('')+'</tbody></table>';
-  mount({el:$('#gMonth'),html,rows:ws.length*3,cols:sides.length*7,at:(r,c)=>ck(sides[c/7|0],add(ws[r/3|0],c%7),r%3)})}
+  mount({el:$('#gMonth'),html,rows:ws.length*3,cols:sides.length*7,at:(r,c)=>[ck(sides[c/7|0],add(ws[r/3|0],c%7),r%3)]})}
 function renderGoals(force){if(!force&&$('#goals').contains(document.activeElement)&&document.activeElement.matches('input:not([type=checkbox])'))return;const g=(i,k)=>esc(S.get(mdoc(),'f'+i+k)??'');
   $('#goals').innerHTML=`<h2>${V.m}월 집중 목표 3가지</h2>`+[1,2,3].map(i=>`<div class="goal"><b>${i}</b><input type="text" class="txt" id="f${i}t" value="${g(i,'t')}" aria-label="집중 목표 ${i}" placeholder="${['무엇을 이룰까요?','두 번째 목표','세 번째 목표'][i-1]}"><input type="date" class="due" id="f${i}d" value="${g(i,'d')}" min="2026-12-27" max="2028-01-01" aria-label="목표 ${i} 기한"><div class="cnt"><button data-step="-1" data-i="${i}" aria-label="1회 빼기">−</button><input type="number" id="f${i}c" value="${g(i,'c')}" min="0" placeholder="0" aria-label="목표 ${i} 실행 횟수"><button data-step="1" data-i="${i}" aria-label="1회 더하기">+</button> / <input type="number" id="f${i}n" value="${g(i,'n')}" min="0" placeholder="목표" aria-label="목표 ${i} 목표 횟수">회</div><label class="done"><input type="checkbox" id="f${i}x" ${g(i,'x')?'checked':''}>달성</label></div>`).join('')}
 $('#goals').addEventListener('input',e=>{const t=e.target;S.apply([[mdoc(),t.id,t.type=='checkbox'?(t.checked?'1':''):t.value]],'quiet')});
@@ -489,8 +494,8 @@ const step=(m,i,n)=>{const d='m2027'+p2(m);S.apply([[d,'f'+i+'c',String(Math.max
 $('#goals').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){step(V.m,b.dataset.i,+b.dataset.step);renderGoals(true)}});
 
 /* ---------- 표준계획 화면 ---------- */
-function renderTpl(){const o=[1,2,3,4,5,6,0];mount({el:$('#gTpl'),rows:48,cols:7,block:0,slot:0,colInSide:c=>c,at:(r,c)=>['tpl','t'+o[c]+'s'+r],val:(r,c)=>tpl(o[c],r),
-  html:`<table class="g" style="min-width:640px"><colgroup><col style="width:50px"></colgroup><thead><tr><th class="tm side"></th><th class="side" colspan="5">평일</th><th class="side" colspan="2">주말</th></tr><tr><th class="tm"></th>${o.map(d=>`<th class="d ${d?d==6?'sat':'':'sun'}">${DOW[d]}</th>`).join('')}</tr></thead><tbody>${Array.from({length:48},(_,i)=>`<tr class="${i%2?'hh':'h'}"><th class="tm">${slotT(i)}</th>${o.map((_,c)=>cell(i,c)).join('')}</tr>`).join('')}</tbody></table>`})}
+function renderTpl(){const o=[1,2,3,4,5,6,0];mount({el:$('#gTpl'),rows:ROWS.length,cols:7,block:0,slot:(s,c)=>['tpl','t'+o[c]+'s'+s],colInSide:c=>c,at:(r,c)=>Array.from({length:ROWS[r].n},(_,i)=>['tpl','t'+o[c]+'s'+(ROWS[r].s+i)]),get:(d,k)=>S.get(d,k)??TPL[k],
+  html:`<table class="g" style="min-width:640px"><colgroup><col class="tc"></colgroup><thead><tr><th class="tm side"></th><th class="side" colspan="5">평일</th><th class="side" colspan="2">주말</th></tr><tr><th class="tm"></th>${o.map(d=>`<th class="d ${d?d==6?'sat':'':'sun'}">${DOW[d]}</th>`).join('')}</tr></thead><tbody>${ROWS.map((w,i)=>`<tr class="${hourEnd(w)?'hh':'h'}"><th class="tm">${rowT(w)}</th>${o.map((_,c)=>cell(i,c)).join('')}</tr>`).join('')}</tbody></table>`})}
 
 /* ---------- 통계 ---------- */
 function renderStats(){
@@ -538,10 +543,12 @@ $('#kwReset').onclick=()=>{S.apply(CATS.map(c=>['cfg','kw_'+c.id,KW0[c.id]]));to
 let toT;function toast(t,undo){const b=$('#toast');b.textContent='';const s=document.createElement('span');s.textContent=t;b.append(s);if(undo){const u=document.createElement('button');u.textContent='되돌리기';u.onclick=()=>{b.hidden=true;doUndo()};b.append(u)}b.hidden=false;clearTimeout(toT);toT=setTimeout(()=>b.hidden=true,t.length>40?10000:5000)}
 function doUndo(re){const st=re?S.redo:S.undo,c=st.pop();if(!c)return toast(re?'다시 할 작업이 없습니다.':'되돌릴 작업이 없습니다.');S.apply(c,re?'redo':'undo');if(V.tab=='month')renderGoals(true)}
 const weekDays=w=>Array.from({length:7},(_,i)=>add(WEEKS[w],i));
-function copyDone(days){const ch=[];for(const d of days)for(let r=0;r<51;r++){const p=S.get(...ck('p',d,r));if(p&&!S.get(...ck('a',d,r)))ch.push([...ck('a',d,r),p])}return S.apply(ch)}
+/* 화면에 보이는 칸 수로 셉니다 */
+const seen=ch=>new Set(ch.map(([d,k])=>d+k.replace(/s(\d+)$/,(_,n)=>'r'+rowOf(+n)))).size,put=ch=>S.apply(ch)&&seen(ch);
+function copyDone(days){const ch=[];for(const d of days)for(let r=0;r<51;r++){const p=S.get(...ck('p',d,r));if(p&&!S.get(...ck('a',d,r)))ch.push([...ck('a',d,r),p])}return put(ch)}
 const ACT={undo:()=>doUndo(),redo:()=>doUndo(true),
-  tpl(){const ch=[];for(const d of weekDays(V.w))for(let s=0;s<48;s++){const v=tpl(d.getDay(),s);if(v&&!S.get(...ck('p',d,s+3)))ch.push([...ck('p',d,s+3),v])}const n=S.apply(ch);toast(n?`${V.w+1}주 목표의 빈 칸 ${n}개를 채웠습니다.`:'채울 빈 목표 칸이 없습니다.',!!n)},
-  last(){if(!V.w)return toast('1주 앞의 기록이 없습니다.');const ch=[];for(const d of weekDays(V.w))for(let r=3;r<51;r++){const v=S.get(...ck('p',add(d,-7),r));if(v&&!S.get(...ck('p',d,r)))ch.push([...ck('p',d,r),v])}const n=S.apply(ch);toast(n?`지난주 목표에서 빈 칸 ${n}개를 채웠습니다.`:'지난주 목표가 비어 있거나 채울 빈 칸이 없습니다.',!!n)},
+  tpl(){const ch=[];for(const d of weekDays(V.w))for(let s=0;s<48;s++){const v=tpl(d.getDay(),s);if(v&&!S.get(...ck('p',d,s+3)))ch.push([...ck('p',d,s+3),v])}const n=put(ch);toast(n?`${V.w+1}주 목표의 빈 칸 ${n}개를 채웠습니다.`:'채울 빈 목표 칸이 없습니다.',!!n)},
+  last(){if(!V.w)return toast('1주 앞의 기록이 없습니다.');const ch=[];for(const d of weekDays(V.w))for(let r=3;r<51;r++){const v=S.get(...ck('p',add(d,-7),r));if(v&&!S.get(...ck('p',d,r)))ch.push([...ck('p',d,r),v])}const n=put(ch);toast(n?`지난주 목표에서 빈 칸 ${n}개를 채웠습니다.`:'지난주 목표가 비어 있거나 채울 빈 칸이 없습니다.',!!n)},
   done(){const n=copyDone(V.wm=='day'?[add(WEEKS[V.w],V.day)]:weekDays(V.w));toast(n?`실행의 빈 칸 ${n}개에 목표를 옮겼습니다.`:'옮길 목표가 없습니다.',!!n)},
   ics(){const ev=[],z=(d,s)=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),5,s*30);return key(t)+'T'+p2(t.getHours())+p2(t.getMinutes())+'00'},E=t=>t.replace(/[\\;,]/g,'\\$&');
     for(const d of weekDays(V.w))for(let s=0;s<48;){const v=S.get(...ck('p',d,s+3));let e=s+1;while(e<48&&S.get(...ck('p',d,e+3))===v)e++;if(v&&['inv','share','rel'].includes(classify(v).cat))ev.push(`BEGIN:VEVENT\r\nUID:g27-${key(d)}-${s}@goal\r\nDTSTAMP:${key(new Date)}T000000Z\r\nDTSTART;TZID=Asia/Seoul:${z(d,s)}\r\nDTEND;TZID=Asia/Seoul:${z(d,e)}\r\nSUMMARY:${E(v)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${E(v)}\r\nTRIGGER:-PT10M\r\nEND:VALARM\r\nEND:VEVENT`);s=e}
