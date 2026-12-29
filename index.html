@@ -115,6 +115,14 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   </div>
   <div class="chips" id="wChips" aria-label="빠른 입력"></div>
   <div class="gridwrap" id="gWeek"></div>
+  <style>
+  .sum{margin-top:22px}.sum table{border-collapse:separate;border-spacing:0;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin-top:8px}
+  .sum th,.sum td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;background:var(--bg);font-weight:400}
+  .sum .name{text-align:left;position:sticky;left:0;z-index:1;font-weight:600}.sum thead th{font-size:14px;font-weight:700;border-bottom:2px solid var(--ink)}.sum thead small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+  .sum td small{color:var(--sub);font-size:13px}.sum .tot{border-left:1px solid var(--line)}.sum tfoot>tr>*{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+  @media(max-width:600px){.sum th,.sum td{padding:8px 7px;font-size:14px}}
+  </style>
+  <div class="sum"><h2 id="wSumT"></h2><p class="muted">시간 단위, 굵은 숫자가 실행이고 뒤가 목표입니다.</p><div class="scroll" id="wSum"></div></div>
 </section>
 
 <style>
@@ -138,6 +146,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <p class="muted">하루 3칸, 중요한 것을 위로. 주간 화면 맨 위에 그대로 표시됩니다.</p>
     <span class="row push"><button data-act="undo">되돌리기</button><button data-act="redo">다시</button></span></div>
   <div class="gridwrap" id="gMonth"></div>
+  <div class="sum"><h2 id="mSumT"></h2><p class="muted">시간은 주간 화면에 적은 내용 중 이 달 날짜만 더한 값입니다. 굵은 숫자가 실행이고 뒤가 목표입니다.</p><div class="scroll" id="mSum"></div></div>
 </section>
 
 <style>
@@ -232,7 +241,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.003925';/*VER*/
+const VER='20261230.004928';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -465,6 +474,22 @@ const hrs=n=>(n/2).toLocaleString('ko-KR',{maximumFractionDigits:1}),pct=(a,p)=>
 let agC={v:-1};
 function agg(w){if(agC.v!=S.ver)agC={v:S.ver};return agC[w]??=(()=>{const z=()=>({inv:0,share:0,work:0,health:0,rel:0,etc:0,none:0}),o={p:z(),a:z(),kw:{},un:{},total:0},doc=S.docs['w'+key(WEEKS[w])]||{};
   for(const k in doc){if(k[9]!='s')continue;const c=classify(doc[k]);if(!c)continue;const s=k[0];o[s][c.cat]++;if(s=='a'){o.total++;if(c.cat=='none')o.un[c.kw]=(o.un[c.kw]||0)+1;else{const q=c.cat+'|'+c.kw;o.kw[q]=(o.kw[q]||0)+1}}}return o})()}
+/* ---------- 주간·월간 화면 아래의 분류별 요약 ---------- */
+let dyC={v:-1};
+function dayAgg(d){const k=key(d);if(dyC.v!=S.ver)dyC={v:S.ver};return dyC[k]??=(()=>{const o={},doc=S.docs[wdoc(d)]||{};
+  for(const s of['p','a']){const h={},g={};for(let i=0;i<48;i++){const c=classify(doc[s+k+'s'+i]);if(c)h[c.cat]=(h[c.cat]||0)+1}for(let i=0;i<3;i++){const c=classify(doc[s+k+'g'+i]);if(c)g[c.cat]=(g[c.cat]||0)+1}o[s]=h;o['g'+s]=g}return o})()}
+/* cols: [{t:머리글, days:[날짜]}], all: 합계에 넣을 날짜, goals: 요일별 목표 개수 열을 보일지 */
+function sumTable(el,cols,all,goals){
+  const n=(days,f,c)=>days.reduce((s,d)=>{const h=dayAgg(d)[f];return s+(c?h[c]||0:Object.values(h).reduce((x,y)=>x+y,0))},0);
+  const pair=(a,p,u=hrs)=>a||p?`<b>${u(a)}</b> <small>/ ${u(p)}</small>`:'<small>–</small>';
+  const ids=[...CATS.map(c=>c.id),...(['p','a','gp','ga'].some(f=>n(all,f,'none'))?['none']:[])];
+  const row=(c,head)=>`<tr>${head}${goals?`<td>${pair(n(all,'ga',c),n(all,'gp',c),String)}</td>`:''}${cols.map(x=>`<td>${pair(n(x.days,'a',c),n(x.days,'p',c))}</td>`).join('')}<td class="tot">${pair(n(all,'a',c),n(all,'p',c))}</td><td><b>${pct(n(all,'a',c),n(all,'p',c))}</b></td></tr>`;
+  const x=el.scrollLeft;
+  el.innerHTML=`<table><thead><tr><th class="name">분류</th>${goals?'<th>요일별 목표<small>개수</small></th>':''}${cols.map(x=>`<th class="${x.c||''}">${x.t}</th>`).join('')}<th class="tot">합계</th><th>달성률</th></tr></thead><tbody>${ids.map(c=>row(c,`<th class="name"><i class="sw" style="background:var(--${c=='none'?'s-none':'c-'+c})"></i> ${NAME[c]}</th>`)).join('')}</tbody><tfoot>${row('','<th class="name">합계</th>')}</tfoot></table>`;el.scrollLeft=x}
+function weekSum(){const ds=weekDays(V.w),one=V.wm=='day';$('#wSumT').textContent=`${V.w+1}주 분류별 시간`;
+  sumTable($('#wSum'),(one?[ds[V.day]]:ds).map(d=>({t:`${d.getMonth()+1}/${d.getDate()} ${DOW[d.getDay()]}`,c:dcls(d),days:[d]})),ds)}
+function monthSum(){const inM=d=>d.getFullYear()==2027&&d.getMonth()+1==V.m,cols=monthWeeks().map(w=>{const ds=Array.from({length:7},(_,i)=>add(w,i)).filter(inM);return{t:`${weekOf(w)+1}주<small>${ds.length>1?ds[0].getDate()+'~':''}${ds.at(-1).getDate()}일</small>`,days:ds}});
+  $('#mSumT').textContent=`${V.m}월 분류별 시간`;sumTable($('#mSum'),cols,cols.flatMap(c=>c.days),true)}
 const FAV=['수면','준비','이동','업무','식사','독서','강의','임장','전화임장','매물임장','임보','조모임','복기','운동','휴식','가족'];
 function chips(){const n={};for(const d in S.docs)if(d[0]=='w')for(const k in S.docs[d])if(k[9]=='s'){const v=S.docs[d][k];n[v]=(n[v]||0)+1}
   const top=Object.keys(n).sort((a,b)=>n[b]-n[a]).filter(x=>x.length<14).slice(0,12),all=[...new Set([...top,...FAV])].slice(0,22);
@@ -476,13 +501,13 @@ function weekSummary(){const a=agg(V.w),b=V.w?agg(V.w-1):null;
   $('#wFocus').innerHTML=g.length?`<b>${mo}월 집중 목표</b>`+g.map(i=>{const q=k=>S.get('m2027'+p2(mo),'f'+i+k)||'',n=+q('n');return`<span${q('x')?' style="text-decoration:line-through;color:var(--sub)"':''}>${esc(q('t'))}${n?` ${+q('c')}/${n}회<button data-plus="${mo}-${i}" aria-label="${esc(q('t'))} 1회 추가">+1</button>`:''}</span>`}).join(''):`<a href="#month" style="color:inherit">${mo}월 집중 목표 정하기</a>`}
 function renderWeek(){const s=WEEKS[V.w];$('#wSel').value=V.w;$('#wPrev').disabled=!V.w;$('#wNext').disabled=V.w==52;press('#wMode',V.wm);
   $('#dayNav').innerHTML=V.wm=='day'?`<div class="seg">${[...DOW].map((x,i)=>`<button data-day="${i}" aria-pressed="${i==V.day}" style="padding:0 9px" class="${dcls(add(s,i))}">${x}</button>`).join('')}</div>`:'';
-  chips();weekSummary();mountWeek()}
+  chips();weekSummary();mountWeek();weekSum()}
 const press=(id,m)=>$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
 
 /* ---------- 월간 ---------- */
 const mdoc=()=>'m2027'+p2(V.m);
 function monthWeeks(){const f=D(2027,V.m,1),l=D(2027,V.m+1,0),o=[];for(let d=add(f,-f.getDay());d<=l;d=add(d,7))o.push(d);return o}
-function renderMonth(){$('#mSel').value=V.m;$('#mPrev').disabled=V.m==1;$('#mNext').disabled=V.m==12;press('#mMode',V.mm);renderGoals();
+function renderMonth(){$('#mSel').value=V.m;$('#mPrev').disabled=V.m==1;$('#mNext').disabled=V.m==12;press('#mMode',V.mm);renderGoals();monthSum();
   const ws=monthWeeks(),both=V.mm=='both',sides=both?['p','a']:[V.mm],L={p:'목표',a:'실행'};
   const dow=[...DOW].map((x,i)=>`<th class="d ${i?i==6?'sat':'':'sun'}">${x}</th>`).join('');
   const html=`<table class="g" style="min-width:${both?1240:680}px"><colgroup><col style="width:50px">${sides.map((_,i)=>(i?'<col style="width:10px">':'')+'<col>'.repeat(7)).join('')}</colgroup><thead><tr><th class="tm side"></th>${sides.map((s,i)=>(i?'<th class="gap"></th>':'')+`<th class="side" colspan="7">${V.m}월 ${L[s]}</th>`).join('')}</tr><tr><th class="tm"></th>${sides.map((_,i)=>(i?'<th class="gap"></th>':'')+dow).join('')}</tr></thead><tbody>`+
@@ -584,7 +609,7 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 /* ---------- 그리기 ---------- */
 function render(){for(const s of['week','month','stats','template','keywords','setup'])$('#v-'+s).hidden=s!=V.tab;$$('nav a').forEach(a=>a.hash=='#'+V.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#tip').hidden=true;
   ({week:renderWeek,month:renderMonth,stats:renderStats,template:renderTpl,keywords:renderKw,setup(){}})[V.tab]();showStatus()}
-function refresh(){if(V.tab=='week'){chips();weekSummary()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month')renderGoals();if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(V.tab!='setup')render()}
+function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month'){renderGoals();monthSum()}if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(V.tab!='setup')render()}
 function toNow(){const x=$('#gWeek .nowr'),w=$('#gWeek');if(x)w.scrollTop=Math.max(0,x.parentNode.offsetTop-w.clientHeight/2)}
 function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','setup'].includes(h)?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='week')toNow();scrollTo(0,0)}
 addEventListener('hashchange',route);
