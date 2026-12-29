@@ -190,7 +190,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 </style>
 <section id="v-keywords" hidden>
   <h2>자동 색상 전환 키워드</h2>
-  <p class="muted">칸에 키워드가 들어 있으면 색이 바뀌고 통계에 잡힙니다. 여러 분류에 걸리면 투자/성장/스터디, 기타, 업무, 관계, 건강, 나눔 순으로 먼저 맞는 쪽을 따릅니다. "일"처럼 따옴표로 감싼 키워드는 따로 떨어진 단어일 때만 맞습니다.</p>
+  <p class="muted">칸에 키워드가 들어 있으면 색이 바뀌고 통계에 잡힙니다. 키워드가 여러 개면 칸에서 먼저 나오는 것을 따릅니다. 예) ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디. "일"처럼 따옴표로 감싼 키워드는 따로 떨어진 단어일 때만 맞습니다.</p>
   <div id="kwList" style="margin-top:14px"></div>
   <div class="row" style="margin-top:14px"><button id="kwReset">키워드 처음 상태로</button></div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
@@ -232,7 +232,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.003024';/*VER*/
+const VER='20261230.003925';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -256,9 +256,11 @@ let memo=new Map;
 const kws=id=>{const v=S.get('cfg','kw_'+id);return (v===undefined?KW0[id]:v).split('|').filter(Boolean)};
 function classify(t){
   t=(t||'').trim();if(!t)return null;let r=memo.get(t);if(r)return r;
-  const c=t.replace(/\s/g,''),tok=t.split(/[\s,/&·()+~\-]+/);
-  for(const id of PRI){let best='';for(const k of kws(id)){const q=/^".*"$/.test(k)&&k.slice(1,-1),hit=q?tok.includes(q):t.includes(k)||c.includes(k.replace(/\s/g,''));if(hit&&(q||k).length>best.length)best=q||k}
-    if(best){r={cat:id,kw:best};break}}
+  /* 칸에서 가장 먼저 나오는 키워드를 따릅니다. 같은 자리에서 시작하면 더 긴 키워드(독서모임 > 독서), 그다음 PRI 순서 */
+  const c=t.replace(/\s/g,''),words={};for(const m of t.matchAll(/[^\s,/&·()+~\-]+/g))words[m[0]]??=t.slice(0,m.index).replace(/\s/g,'').length;
+  let at=Infinity,len=0;
+  for(const id of PRI)for(const k of kws(id)){const q=/^".*"$/.test(k)?k.slice(1,-1):'',w=q||k.replace(/\s/g,''),p=q?words[q]??-1:c.indexOf(w);
+    if(w&&p>=0&&(p<at||p==at&&w.length>len)){at=p;len=w.length;r={cat:id,kw:q||k}}}
   memo.set(t,r=r||{cat:'none',kw:t});return r}
 
 /* ---------- 저장소: 문서 → 평평한 키/값. 브라우저에 즉시, 계정에 이어서 저장 ---------- */
