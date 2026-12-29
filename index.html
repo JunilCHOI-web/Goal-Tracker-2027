@@ -79,14 +79,14 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .g .d button{position:absolute;right:2px;top:3px;min-height:26px;padding:0 6px;font-size:13px;border-radius:6px;opacity:0}.g .d:hover button,.g .d button:focus-visible{opacity:1}
 .g .today{background:var(--key);color:#101418!important}
 .sun{color:var(--sun)}.sat{color:var(--sat)}
-.g td>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
+.g td{text-align:center;vertical-align:middle}.g td>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
 .g tr.h>*{border-bottom-color:var(--line)}.g tr.hh>*{border-bottom-color:var(--hour)}
 .g td.cont>span{opacity:.64}.g td.out{color:var(--sub)}
 .g td.nowr::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sun)}
 .c-inv{background:var(--c-inv)!important}.c-share{background:var(--c-share)!important}.c-work{background:var(--c-work)!important}.c-health{background:var(--c-health)!important}.c-rel{background:var(--c-rel)!important}.c-etc{background:var(--c-etc)!important}
 .g td.sel{box-shadow:inset 0 0 0 999px light-dark(#1a56c426,#8ab4ff33)}
 .g td.act{box-shadow:inset 0 0 0 2px var(--focus)}
-#ed{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0 5px;font-size:13px;opacity:0;caret-color:transparent;cursor:cell;outline:0;z-index:1;pointer-events:none}
+#ed{text-align:center;position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0 5px;font-size:13px;opacity:0;caret-color:transparent;cursor:cell;outline:0;z-index:1;pointer-events:none}
 #ed.on{opacity:1;caret-color:auto;cursor:text;pointer-events:auto;box-shadow:inset 0 0 0 2px var(--focus);background:var(--bg)}
 #fh{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;background:var(--focus);border:1px solid var(--bg);cursor:crosshair;z-index:2}
 .gap{border:0!important;background:var(--bg)!important;padding:0!important}
@@ -232,7 +232,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.002358';/*VER*/
+const VER='20261230.003024';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
