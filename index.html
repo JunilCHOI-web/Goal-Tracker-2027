@@ -116,7 +116,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <div class="row tools">
     <div class="seg" id="wMode"><button data-m="both">나란히</button><button data-m="p">목표</button><button data-m="a">실행</button><button data-m="day">하루</button></div>
     <span class="row" id="dayNav"></span>
-    <button data-act="tpl">표준계획 채우기</button><button data-act="last">지난주 목표 가져오기</button><button data-act="done">목표를 실행으로 복사</button>
+    <button data-act="tpl">표준계획 채우기</button><button data-act="last">지난주 목표 가져오기</button><button data-act="done">목표를 실행으로 복사</button><button data-act="undoA" id="undoA" title="보고 있는 주의 실행 칸에서 마지막으로 바꾼 것만 되돌립니다. 목표 칸은 그대로 둡니다">실행 되돌리기</button>
     <button data-act="ics">캘린더 파일(.ics)</button>
     <span class="row push"><button class="touch" id="rangeBtn" aria-pressed="false">범위 선택</button><button data-act="undo" title="Ctrl+Z">되돌리기</button><button data-act="redo" title="Ctrl+Y">다시</button></span>
   </div>
@@ -251,7 +251,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.225509';/*VER*/
+const VER='20261230.225746';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -511,7 +511,7 @@ function weekSummary(){const a=agg(V.w),b=V.w?agg(V.w-1):null;
   $('#wFocus').innerHTML=g.length?`<b>${mo}월 집중 목표</b>`+g.map(i=>{const q=k=>S.get('m2027'+p2(mo),'f'+i+k)||'',n=+q('n');return`<span${q('x')?' style="text-decoration:line-through;color:var(--sub)"':''}>${esc(q('t'))}${n?` ${+q('c')}/${n}회<button data-plus="${mo}-${i}" aria-label="${esc(q('t'))} 1회 추가">+1</button>`:''}</span>`}).join(''):`<a href="#month" style="color:inherit">${mo}월 집중 목표 정하기</a>`}
 function renderWeek(){const s=WEEKS[V.w];$('#wSel').value=V.w;$('#wPrev').disabled=!V.w;$('#wNext').disabled=V.w==52;press('#wMode',V.wm);
   $('#dayNav').innerHTML=V.wm=='day'?`<div class="seg">${[...DOW].map((x,i)=>`<button data-day="${i}" aria-pressed="${i==V.day}" style="padding:0 9px" class="${dcls(add(s,i))}">${x}</button>`).join('')}</div>`:'';
-  chips();weekSummary();mountWeek();weekSum()}
+  chips();weekSummary();mountWeek();weekSum();markUndoA()}
 const press=(id,m)=>$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
 
 /* ---------- 월간 ---------- */
@@ -633,7 +633,13 @@ const weekDays=w=>Array.from({length:7},(_,i)=>add(WEEKS[w],i));
 /* 화면에 보이는 칸 수로 셉니다 */
 const seen=ch=>new Set(ch.map(([d,k])=>d+k.replace(/s(\d+)$/,(_,n)=>'r'+rowOf(+n)))).size,put=ch=>S.apply(ch)&&seen(ch);
 function copyDone(days){const ch=[];for(const d of days)for(let r=0;r<51;r++){const p=S.get(...ck('p',d,r));if(p&&!S.get(...ck('a',d,r)))ch.push([...ck('a',d,r),p])}return put(ch)}
-const ACT={undo:()=>doUndo(),redo:()=>doUndo(true),
+/* 보고 있는 주의 실행 칸을 마지막으로 바꾼 작업을 찾아 그 부분만 되돌립니다. 그 뒤에 고친 목표는 건드리지 않습니다 */
+const isA=([d,k])=>d=='w'+key(WEEKS[V.w])&&k[0]=='a',lastA=()=>S.undo.findLastIndex(c=>c.some(isA));
+const markUndoA=()=>{$('#undoA').style.opacity=lastA()<0?.45:''};
+function undoAct(){const i=lastA();if(i<0)return toast(`${V.w+1}주 실행 칸에는 되돌릴 작업이 없습니다. 페이지를 새로 열면 이전 작업은 되돌릴 수 없습니다.`);
+  const c=S.undo[i],a=c.filter(isA),rest=c.filter(x=>!isA(x));if(rest.length)S.undo[i]=rest;else S.undo.splice(i,1);
+  S.apply(a,'undo');toast(`실행 ${seen(a)}칸을 되돌렸습니다.`,['다시',()=>doUndo(true)])}
+const ACT={undo:()=>doUndo(),undoA:undoAct,redo:()=>doUndo(true),
   tpl(){const ch=[];for(const d of weekDays(V.w))for(let s=0;s<48;s++){const v=tpl(d.getDay(),s);if(v&&!S.get(...ck('p',d,s+3)))ch.push([...ck('p',d,s+3),v])}const n=put(ch);toast(n?`${V.w+1}주 목표의 빈 칸 ${n}개를 채웠습니다.`:'채울 빈 목표 칸이 없습니다.',!!n)},
   last(){if(!V.w)return toast('1주 앞의 기록이 없습니다.');const ch=[];for(const d of weekDays(V.w))for(let r=3;r<51;r++){const v=S.get(...ck('p',add(d,-7),r));if(v&&!S.get(...ck('p',d,r)))ch.push([...ck('p',d,r),v])}const n=put(ch);toast(n?`지난주 목표에서 빈 칸 ${n}개를 채웠습니다.`:'지난주 목표가 비어 있거나 채울 빈 칸이 없습니다.',!!n)},
   done(){const n=copyDone(V.wm=='day'?[add(WEEKS[V.w],V.day)]:weekDays(V.w));toast(n?`실행의 빈 칸 ${n}개에 목표를 옮겼습니다.`:'옮길 목표가 없습니다.',!!n)},
@@ -670,7 +676,7 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 /* ---------- 그리기 ---------- */
 function render(){for(const s of['week','month','stats','template','keywords','setup'])$('#v-'+s).hidden=s!=V.tab;$$('nav a').forEach(a=>a.hash=='#'+V.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#tip').hidden=true;
   ({week:renderWeek,month:renderMonth,stats:renderStats,template:renderTpl,keywords:renderKw,setup(){}})[V.tab]();showStatus()}
-function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month'){renderGoals();monthSum()}if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(V.tab!='setup')render()}
+function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum();markUndoA()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month'){renderGoals();monthSum()}if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(V.tab!='setup')render()}
 function toNow(){const x=$('#gWeek .nowr'),w=$('#gWeek');if(x)w.scrollTop=Math.max(0,x.parentNode.offsetTop-w.clientHeight/2)}
 function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','setup'].includes(h)?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='week')toNow();scrollTo(0,0)}
 addEventListener('hashchange',route);
