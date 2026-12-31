@@ -364,7 +364,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.172329';/*VER*/
+const VER='20261231.181732';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -648,9 +648,11 @@ function reveal(x){if(!x||x.closest('thead'))return;const w=G.el,a=w.getBounding
   if(b.top<top)w.scrollTop-=top-b.top;else if(b.bottom>a.bottom-14)w.scrollTop+=b.bottom-a.bottom+14;
   if(b.left<left)w.scrollLeft-=left-b.left;else if(b.right>a.right-14)w.scrollLeft+=b.right-a.right+14}
 const grab=()=>ed.focus({preventScroll:true});
-/* 키보드로 옮길 때: 표를 화면 안에 들이고, 고른 칸이 가운데 오도록 스크롤 */
-function middle(x){if(!x)return;const w=G.el,o=w.getBoundingClientRect();if(o.top<0||o.bottom>innerHeight)scrollBy(0,o.top<0||o.height>innerHeight-16?o.top-8:o.bottom-innerHeight+8);
-  reveal(x);if(x.closest('thead'))return;const a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0);w.scrollTop+=(b.top+b.bottom)/2-(top+a.bottom)/2}
+/* 키보드나 반복·추천 버튼으로 칸을 옮길 때: 고른 칸이 가려질 때만, 가려진 만큼만 움직입니다. 버튼이 손가락 밑에서 달아나지 않게 표 안쪽을 먼저 움직이고, 모자랄 때만 페이지를 움직입니다 */
+function follow(x){if(!x)return;reveal(x);const w=G.el,v=window.visualViewport,T=v?v.offsetTop:0,B=T+(v?v.height:innerHeight)-6,h=x.closest('thead')?0:w.querySelector('thead')?.offsetHeight||0;
+  let a=w.getBoundingClientRect(),b=x.getBoundingClientRect();const top=Math.max(a.top+h,T),end=Math.min(a.bottom,B);
+  if(end-top>b.height){if(b.bottom>end)w.scrollTop+=b.bottom-end;else if(b.top<top)w.scrollTop-=top-b.top}
+  b=x.getBoundingClientRect();if(b.bottom>B)scrollBy(0,b.bottom-B);else if(b.top<T)scrollBy(0,b.top-T-6)}
 let lastW='',lastT='';
 /* 추천 키워드: 분류마다 2개. cfg의 fav_*에 직접 정한 단어가 먼저이고, 빈자리는 최근 4주(앞으로 2주 포함)에 적은 날이 많은 단어, 그것도 없으면 기본 단어 */
 const FAV0={inv:['임장','강의'],share:['나눔','무료특강'],work:['업무','회사'],health:['수면','식사'],rel:['가족','친구'],etc:['이동','준비']};
@@ -668,7 +670,7 @@ function keep(t){lastT=t;for(const i of $$('.again i'))i.textContent=t}
 function putText(t){keep(t);fillSel(t);if(!multi()&&sel.r<G.rows-1)pick(sel.r+1,sel.c,false,true);lastW=t;if(touchT)ed.blur()}
 function again(){if(editing)commit();if(!lastT)return toast('먼저 칸에 한 번 적어 주세요. 그다음부터 같은 내용을 반복해서 넣을 수 있습니다.');
   if(!multi()&&val(sel.r,sel.c)==lastT){if(sel.r>=G.rows-1)return toast('맨 아래 칸입니다. 다른 칸을 골라 주세요.');pick(sel.r+1,sel.c,false,true)}putText(lastT)}
-function pick(r,c,ext,mid){lastW='';if(!ext){sel.r=r;sel.c=c}sel.r2=r;sel.c2=c;drawSel(!mid);if(mid)middle(td(sel.r2,sel.c2))}
+function pick(r,c,ext,mid){lastW='';if(!ext){sel.r=r;sel.c=c}sel.r2=r;sel.c2=c;drawSel(!mid);if(mid)follow(td(sel.r2,sel.c2))}
 function startEdit(v){editing=true;ed.classList.add('on');if(v!=null)ed.value=v;grab()}
 let blank=false;
 function commit(){if(!editing)return;if(blank){blank=false;return cancel()}editing=false;const v=ed.value.trim();ed.value='';ed.classList.remove('on');if(v)keep(v);fillSel(v)}
@@ -1042,6 +1044,7 @@ function route(){const h=location.hash.slice(1),t=['week','month','stats','templ
 addEventListener('hashchange',route);
 /* ---------- 업데이트 소식: 사용자가 알 만한 변경을 올릴 때마다 맨 위에 한 줄 추가합니다. 버전 번호는 줄 수로 자동으로 매겨집니다 ---------- */
 const NEWS=[
+  ['2026-12-31',['칸을 옮길 때 화면이 가운데로 따라오던 기능을 없앴습니다. 다음 칸이 가려질 때만 조금 움직입니다.']],
   ['2026-12-31',['표 위에 ‘이전 입력 반복’ 버튼이 생겼습니다. 누를 때마다 방금 적은 내용이 아래 칸에 이어서 들어갑니다.','추천 키워드가 분류마다 2개씩 다시 나옵니다. ‘키워드·백업’ 화면 맨 위에서 원하는 단어로 바꿀 수 있습니다.']],
   ['2026-12-31',['건의에 댓글을 달 수 있습니다. 운영자가 답글을 달면 알림 창이 뜨고, ‘건의하기’의 ‘내 건의’에서 이어서 이야기할 수 있습니다.']],
   ['2026-12-31',['월간 목표 달력이 지난달 마지막 주부터 보입니다. 1월은 12월 27일, 2월은 1월 24일부터입니다.','주와 달을 고르는 칸에 색을 넣어 잘 보이게 했습니다.','위쪽 메뉴 이름이 ‘주간 목표’로 바뀌었습니다.']],
