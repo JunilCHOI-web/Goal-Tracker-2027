@@ -49,7 +49,7 @@ main{padding-block:12px 24px}
 <header><div class="wrap row">
   <h1>2027 목표실적</h1>
   <nav aria-label="화면"><a href="#month">월간 목표</a><a href="#week">주간 목표·실행</a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
-  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="login" hidden>구글로 로그인</button><button id="logout" hidden>로그아웃</button></span>
+  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
 </div></header>
 <main class="wrap">
 
@@ -212,6 +212,10 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <p class="muted">칸에 키워드가 들어 있으면 색이 바뀌고 통계에 잡힙니다. 키워드가 여러 개면 칸에서 먼저 나오는 것을 따릅니다. 예) ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디. "일"처럼 따옴표로 감싼 키워드는 따로 떨어진 단어일 때만 맞습니다.</p>
   <div id="kwList" style="margin-top:14px"></div>
   <div class="row" style="margin-top:14px"><button id="kwReset">키워드 처음 상태로</button></div>
+  <div class="block" id="invBox" hidden><h2>스터디원 초대</h2><p class="muted">운영자 계정에만 보이는 칸입니다. 새 코드는 <b>보안 규칙을 게시해야</b> 적용되고, 이미 가입한 사람은 코드를 바꿔도 계속 쓸 수 있습니다.</p>
+    <p style="margin:10px 0;font-size:18px">초대 코드 <b id="invCode"></b></p>
+    <div class="row"><button id="invNew"></button><button id="invRules">보안 규칙 복사</button><a id="invGo" target="_blank" rel="noopener" style="color:var(--focus);padding:4px 8px">Firebase 규칙 화면 열기</a><button id="invMsg">초대 문구 복사</button></div>
+    <textarea id="invText" readonly hidden aria-label="복사할 내용" style="width:100%;min-height:150px;margin-top:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink)"></textarea></div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
   <div class="block"><h2>사용법</h2><p class="muted" id="ver"></p><ol class="help">
     <li>월간 목표에서 이번 달 집중 목표 3가지를 목표, 기한, 횟수로 적습니다.</li>
@@ -244,6 +248,8 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 </section>
 </main>
 <dialog id="shot" aria-labelledby="shotT"><h2 id="shotT"></h2><p class="muted" id="shotP"></p><img id="shotImg" alt=""><div class="row"><button class="go" id="shotCopy">이미지 복사</button><button id="shotSave">이미지 저장</button><button class="push" id="shotClose">닫기</button></div></dialog>
+<style>#joinD{border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px))}#joinD::backdrop{background:#0008}#joinD p{margin-top:8px;font-size:15px}#joinD input{width:100%;margin-top:14px;font-size:20px;text-align:center;letter-spacing:.08em;min-height:46px}#joinD .go{background:var(--key);color:#101418;border:0;font-weight:700}</style>
+<dialog id="joinD" aria-labelledby="joinT"><form id="joinF"><h2 id="joinT">초대 코드를 입력하세요</h2><p>스터디에서 받은 코드를 처음 한 번만 입력하면 이 계정에 기록이 저장됩니다.</p><input type="text" id="joinC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-describedby="joinE" aria-label="초대 코드"><p id="joinE" role="alert" style="color:var(--sun)"></p><p class="muted">기록은 다른 스터디원에게 보이지 않습니다. 사이트 운영자는 관리 화면에서 기록을 볼 수 있습니다.</p><div class="row" style="margin-top:14px"><button class="go" id="joinGo">시작하기</button><button type="button" id="joinX">나중에</button></div></form></dialog>
 <div id="tip" hidden></div>
 <style>#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;background:var(--bar);color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 32px);font-size:15px;min-height:52px;padding-right:18px}#toast button{flex:none;color:#101418;background:var(--key);border:0}</style>
 <div id="toast" role="status" hidden></div>
@@ -253,7 +259,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261230.230540';/*VER*/
+const VER='20261231.092154';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -297,19 +303,24 @@ const S={docs:{},dirty:{},undo:[],redo:[],ver:0,
   touch(){this.ver++;memo=new Map;saveLocal();queue();refresh()}};
 let lsT,canLS=true;
 function saveLocal(){clearTimeout(lsT);lsT=setTimeout(writeLocal,250)}
-function writeLocal(){try{localStorage.setItem(LS,JSON.stringify({docs:S.docs,dirty:S.dirty}))}catch{canLS=false}}
-try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.docs=j.docs||{};S.dirty=j.dirty||{}}}catch{canLS=false}
+function writeLocal(){try{localStorage.setItem(LS,JSON.stringify({uid:S.uid,docs:S.docs,dirty:S.dirty}))}catch{canLS=false}}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.docs=j.docs||{};S.dirty=j.dirty||{};S.uid=j.uid}}catch{canLS=false}
+/* 한 브라우저에서 다른 계정으로 바꾸면 기록이 섞이지 않게, 앞 사람의 올리지 못한 내용은 따로 치워 두고 그 계정이 다시 로그인하면 되살립니다 */
+function claim(uid){if(S.uid==uid)return;const had=S.uid;
+  if(had){try{if(Object.keys(S.dirty).length)localStorage.setItem(LS+'-'+had,JSON.stringify(S.dirty))}catch{}S.docs={};S.dirty={};S.undo=[];S.redo=[]}
+  try{const k=LS+'-'+uid,j=JSON.parse(localStorage.getItem(k)||'null');if(j){for(const d in j)for(const c in j[d]){(S.dirty[d]??={})[c]??=j[d][c];if(j[d][c]!==null)(S.docs[d]??={})[c]??=j[d][c]}localStorage.removeItem(k)}}catch{}
+  S.uid=uid;S.ver++;memo=new Map;writeLocal();if(had)render()}
 addEventListener('pagehide',writeLocal);
 
 /* ---------- 내 Firebase에 저장 (Google 로그인 + Firestore) ---------- */
-/* cloud: none 설정 전 · wait 연결 중 · out 로그아웃 · on 연결됨 · err 막힘 */
+/* cloud: none 설정 전 · wait 연결 중 · out 로그아웃 · join 초대 코드 필요 · on 연결됨 · err 막힘 */
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-let F=null,auth=null,col=null,ready=false,cloud=FB?'wait':'none',fT,busy=new Set,unsub=null,me=null,why='';
+let F=null,auth=null,col=null,ready=false,cloud=FB?'wait':'none',fT,busy=new Set,unsub=null,me=null,why='',owner=false,asked=false;
 const setStatus=t=>$('#status').textContent=t;
 function showStatus(){const n=Object.keys(S.dirty).length,local=canLS?'이 브라우저에만 저장됨':'저장할 수 없음, 백업 파일을 받아 두세요';
-  setStatus(cloud=='on'?(n?(navigator.onLine?'저장 중…':'오프라인, 연결되면 저장합니다'):'내 계정에 저장됨'):cloud=='wait'?'연결 중…':cloud=='err'?why+' ('+local+')':cloud=='out'?'로그인 전, '+local:'연결 설정 전, '+local);
-  $('#login').hidden=cloud!='out';$('#logout').hidden=!me;$('#navSetup').hidden=!!FB;
-  $('#where').textContent=me&&cloud=='on'?`입력한 내용은 내 Firebase 데이터베이스에 저장되어, ${me.email} 계정으로 로그인한 모든 기기에서 이어집니다.`:'입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 로그인하면 이 내용이 내 계정으로 함께 올라갑니다.'}
+  setStatus(cloud=='on'?(n?(navigator.onLine?'저장 중…':'오프라인, 연결되면 저장합니다'):'내 계정에 저장됨'):cloud=='wait'?'연결 중…':cloud=='err'?why+' ('+local+')':cloud=='out'?'로그인 전, '+local:cloud=='join'?'초대 코드 필요, '+local:'연결 설정 전, '+local);
+  $('#login').hidden=cloud!='out';$('#join').hidden=cloud!='join';$('#invBox').hidden=!(cloud=='on'&&owner);$('#logout').hidden=!me;$('#navSetup').hidden=!!FB;
+  $('#where').textContent=me&&cloud=='on'?`입력한 내용은 ${me.email} 계정에 저장되어, 이 계정으로 로그인한 모든 기기에서 이어집니다.`:'입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 로그인하면 이 내용이 내 계정으로 함께 올라갑니다.'}
 function queue(ms=900){showStatus();if(cloud!='on')return;clearTimeout(fT);fT=setTimeout(flush,ms)}
 /* 바뀐 칸만 합쳐 쓰기 때문에 다른 기기에서 고친 칸을 덮어쓰지 않습니다 */
 async function flush(){
@@ -320,11 +331,57 @@ async function flush(){
     catch(e){if(['unavailable','resource-exhausted','deadline-exceeded','aborted'].includes(e?.code))queue(8000);else fail(e)}
     finally{busy.delete(d)}}));
   saveLocal();showStatus();if(cloud=='on'&&Object.keys(S.dirty).length)queue()}
-function fail(e){const c=e?.code||'';cloud='err';
-  why=c.includes('permission-denied')?'보안 규칙에 막혔습니다':c.includes('not-found')?'Firestore 데이터베이스가 없습니다':'계정 저장소에 연결하지 못했습니다';
-  showStatus();toast(c.includes('permission-denied')?`보안 규칙에 막혔습니다. 규칙을 게시했는지, 규칙의 이메일이 ${me?.email||'로그인한 계정'}과 같은지 확인한 뒤 새로고침하세요.`:why+'. 새로고침해 다시 시도하세요.')}
+function fail(e){const c=e?.code||'';
+  if(c.includes('permission-denied'))return needJoin();
+  cloud='err';why=c.includes('not-found')?'Firestore 데이터베이스가 없습니다':'계정 저장소에 연결하지 못했습니다';showStatus();toast(why+'. 새로고침해 다시 시도하세요.')}
+/* ---------- 초대 코드 가입: members/{uid} 문서를 만들 수 있으면(코드가 맞으면) 가입. 코드 확인은 보안 규칙이 합니다 ---------- */
+const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+function needJoin(){unsub?.();unsub=null;cloud='join';ready=false;showStatus();if(!asked){asked=true;$('#joinE').textContent='';$('#joinD').showModal()}}
+$('#join').onclick=()=>{$('#joinE').textContent='';$('#joinD').showModal()};$('#joinX').onclick=()=>$('#joinD').close();
+$('#joinC').oninput=()=>$('#joinE').textContent='';
+$('#joinF').onsubmit=async e=>{e.preventDefault();const c=norm($('#joinC').value),b=$('#joinGo');if(!c)return $('#joinE').textContent='초대 코드를 입력해 주세요.';b.disabled=true;
+  try{await F.setDoc(F.doc(F.getFirestore(),'members',me.uid),{code:c,at:F.serverTimestamp()});$('#joinD').close();$('#joinC').value='';toast('가입되었습니다. 이제 이 계정에 저장됩니다.');listen(me)}
+  catch(x){$('#joinE').textContent=(x?.code||'').includes('permission-denied')?'코드가 맞지 않습니다. 운영자에게 받은 코드를 다시 확인해 주세요.':'연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
+  finally{b.disabled=false}};
+/* 가입 문서 없이 쓸 수 있는 계정은 규칙에 이메일이 적힌 운영자뿐입니다 */
+async function whoAmI(u){let o=true;try{o=!(await F.getDoc(F.doc(F.getFirestore(),'members',u.uid))).exists()}catch(e){o=(e?.code||'').includes('permission-denied')}if(me?.uid==u.uid){owner=o;showStatus();renderInvite()}}
+const invRules=(m,c)=>`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isOwner() {
+      return signedIn() && request.auth.token.email == '${m}';
+    }
+    function isMember() {
+      return isOwner() || exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+    match /members/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.code == '${c}';
+    }
+    match /users/{uid}/goal2027/{doc} {
+      allow read, write: if signedIn() && request.auth.uid == uid && isMember();
+    }
+  }
+}`;
+const invCode=()=>S.get('cfg','invite')||'',pretty=c=>c.slice(0,4)+'-'+c.slice(4);
+function renderInvite(){const c=invCode();$('#invCode').textContent=c?pretty(c):'아직 없음';$('#invNew').textContent=c?'새 코드로 바꾸기':'코드 만들기';$('#invRules').disabled=$('#invMsg').disabled=!c;$('#invGo').href=FB?`https://console.firebase.google.com/project/${FB.projectId}/firestore/rules`:'#'}
+async function copyText(t,msg){const a=$('#invText');try{await navigator.clipboard.writeText(t);a.hidden=true;toast(msg)}catch{a.hidden=false;a.value=t;a.focus();a.select();toast('아래 내용을 직접 복사해 주세요.')}}
+$('#invNew').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(8));S.apply([['cfg','invite',[...r].map(x=>A[x%A.length]).join('')]],'quiet');renderInvite();toast('코드를 만들었습니다. 보안 규칙을 복사해 게시해야 적용됩니다.')};
+$('#invRules').onclick=()=>copyText(invRules(me.email.toLowerCase(),invCode()),'보안 규칙을 복사했습니다. 규칙 화면의 내용을 모두 지우고 붙여 넣은 뒤 게시하세요.');
+$('#invMsg').onclick=()=>copyText(`[2027 목표실적 사이트 초대]
+1. Safari나 Chrome에서 아래 주소를 엽니다. (카카오톡 안에서 열면 로그인이 안 됩니다)
+${location.origin+location.pathname}
+2. '구글로 로그인'을 누릅니다.
+3. 초대 코드 ${pretty(invCode())} 를 입력합니다.
+※ 기록은 다른 스터디원에게 보이지 않습니다. 운영자는 관리 화면에서 볼 수 있습니다.`,'초대 문구를 복사했습니다. 규칙을 게시한 뒤에 보내 주세요.');
 function listen(user){
-  me=user;cloud='wait';ready=false;col=F.collection(F.getFirestore(),'users',user.uid,'goal2027');showStatus();
+  claim(user.uid);me=user;cloud='wait';ready=false;col=F.collection(F.getFirestore(),'users',user.uid,'goal2027');showStatus();
   const slow=setTimeout(()=>{if(cloud=='wait')setStatus(navigator.onLine?'응답이 늦습니다. Firestore 데이터베이스를 만들었는지 확인하세요.':'오프라인, 이 브라우저에 저장됨')},10000);
   unsub=F.onSnapshot(col,{includeMetadataChanges:true},s=>{
     if(s.metadata.fromCache&&!ready)return;clearTimeout(slow);
@@ -333,6 +390,7 @@ function listen(user){
     const srt=o=>JSON.stringify(Object.keys(o).filter(d=>Object.keys(o[d]).length).sort().map(d=>[d,Object.entries(o[d]).sort((a,b)=>a[0]<b[0]?-1:1)])),same=srt(next)==srt(S.docs);
     const first=!ready;S.docs=next;ready=true;cloud='on';
     if(!same){S.ver++;memo=new Map;saveLocal();refresh()}
+    if(first)whoAmI(user);
     if(first&&Object.keys(S.dirty).length)queue();else showStatus();
   },e=>{clearTimeout(slow);fail(e)})}
 async function connect(){
@@ -340,7 +398,7 @@ async function connect(){
   try{const[a,b,c]=await Promise.all(['app','auth','firestore'].map(x=>import(SDK+x+'.js')));F={...a,...b,...c}}
   catch{cloud='err';why=navigator.onLine?'Firebase를 불러오지 못했습니다':'오프라인';return showStatus()}
   try{F.initializeApp(FB);auth=F.getAuth();
-    F.onAuthStateChanged(auth,u=>{unsub?.();unsub=null;if(u)return listen(u);me=null;col=null;ready=false;cloud='out';showStatus()})}
+    F.onAuthStateChanged(auth,u=>{unsub?.();unsub=null;if(u)return listen(u);me=null;col=null;ready=false;owner=false;asked=false;cloud='out';if($('#joinD').open)$('#joinD').close();showStatus()})}
   catch{cloud='err';why='Firebase 설정값이 올바르지 않습니다';showStatus()}}
 addEventListener('online',()=>queue());addEventListener('offline',showStatus);
 $('#login').onclick=async()=>{
@@ -351,7 +409,7 @@ $('#login').onclick=async()=>{
 $('#logout').onclick=async()=>{
   if(Object.keys(S.dirty).length&&cloud=='on')return toast('아직 저장 중입니다. 저장이 끝난 뒤 로그아웃해 주세요.');
   const keep=Object.keys(S.dirty).length;await F.signOut(auth);
-  if(!keep){S.docs={};S.undo=[];S.redo=[];S.ver++;memo=new Map;writeLocal();render()}toast(keep?'로그아웃했습니다. 올리지 못한 내용은 이 브라우저에 남아 있습니다.':'로그아웃하고 이 기기의 기록을 지웠습니다.')};
+  if(!keep){S.uid=undefined;S.docs={};S.undo=[];S.redo=[];S.ver++;memo=new Map;writeLocal();render()}toast(keep?'로그아웃했습니다. 올리지 못한 내용은 이 브라우저에 남아 있습니다.':'로그아웃하고 이 기기의 기록을 지웠습니다.')};
 
 /* ---------- 연결 설정 화면 ---------- */
 let cfg=null;
@@ -625,7 +683,7 @@ function doShot(k){const s=k[1],L=SIDE[s],w=V.w;
   const t=shotMonth(V.m,s);return t?copyShot(t,`${V.m}월 ${L}`):toast(`${V.m}월에는 아직 입력한 요일별 ${s=='p'?'목표가':'실적이'} 없습니다.`)}
 
 /* ---------- 키워드 ---------- */
-function renderKw(){const f=document.activeElement?.id;$('#kwList').innerHTML=CATS.map(c=>`<div class="kwrow"><h3><i class="sw" style="background:var(--s-${c.id})"></i>${c.name}</h3><div class="tags">${kws(c.id).map(k=>`<span class="c-${c.id}">${esc(k)}<button data-del="${esc(k)}" data-c="${c.id}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwNew-${c.id}" placeholder="키워드 추가" aria-label="${c.name} 키워드 추가"></div></div>`).join('');if(f?.startsWith('kwNew'))$('#'+f)?.focus()}
+function renderKw(){renderInvite();const f=document.activeElement?.id;$('#kwList').innerHTML=CATS.map(c=>`<div class="kwrow"><h3><i class="sw" style="background:var(--s-${c.id})"></i>${c.name}</h3><div class="tags">${kws(c.id).map(k=>`<span class="c-${c.id}">${esc(k)}<button data-del="${esc(k)}" data-c="${c.id}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwNew-${c.id}" placeholder="키워드 추가" aria-label="${c.name} 키워드 추가"></div></div>`).join('');if(f?.startsWith('kwNew'))$('#'+f)?.focus()}
 const addKw=(c,k)=>{k=k.replace(/\|/g,'').trim();if(!k)return;S.apply([...PRI.filter(x=>x!=c&&kws(x).includes(k)).map(x=>['cfg','kw_'+x,kws(x).filter(y=>y!=k).join('|')]),['cfg','kw_'+c,[...new Set([...kws(c),k])].join('|')]])};
 $('#kwList').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.id.startsWith('kwNew-')){const v=e.target.value;e.target.value='';addKw(e.target.id.slice(6),v)}});
 $('#kwList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){S.apply([['cfg','kw_'+b.dataset.c,kws(b.dataset.c).filter(k=>k!=b.dataset.del).join('|')]]);toast(`‘${b.dataset.del}’ 키워드를 뺐습니다.`,true)}});
