@@ -23,5 +23,6 @@ v=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime
 s,n=re.subn(r"const VER='[^']*';/\*VER\*/",f"const VER='{v}';/*VER*/",s);need(n==1,'버전 표시가 없습니다')
 open('index.html','w',encoding='utf-8').write(s);print('버전',v)
 P
+if [ "$(sed -n '/^const NEWS=/,/^];/p' index.html)" = "$(git show HEAD:index.html | sed -n '/^const NEWS=/,/^];/p')" ]; then echo "참고: 업데이트 소식(NEWS)에 추가한 내용이 없습니다"; fi
 git add -A && git commit -qm "$msg" && git push -q origin main
 git fetch -q origin main && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && echo "올렸습니다: $(git log -1 --format='%h %s')"

@@ -7,14 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#58616b,#a3adb8);--line:light-dark(#dfe3e7,#2a323a);--soft:light-dark(#f2f4f6,#1a2027);--hour:light-dark(#b9c0c7,#46515c);
---bar:light-dark(#101418,#262e36);--key:#ffd84a;--sun:light-dark(#c62828,#ff8a80);--sat:light-dark(#1a56c4,#8ab4ff);--focus:light-dark(#1a56c4,#8ab4ff);
---c-inv:light-dark(#f4cccc,#5c2d32);--c-share:light-dark(#b5f1f1,#0e4b50);--c-work:light-dark(#fff2cc,#51451a);--c-health:light-dark(#cfe2f3,#1f3d58);--c-rel:light-dark(#d9ead3,#2b482a);--c-etc:light-dark(#d9d2e9,#3d3459);
---s-inv:light-dark(#ec4647,#eb6263);--s-share:light-dark(#00b894,#00a888);--s-work:light-dark(#f2a600,#d28e05);--s-health:light-dark(#257de0,#338ced);--s-rel:light-dark(#008a17,#0aac23);--s-etc:light-dark(#6a4ce2,#9887ef);--s-none:light-dark(#9aa3ac,#6b7682)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+:root{color-scheme:light dark;--key:#ffd84a;
+--bg:#fff;--ink:#101418;--sub:#58616b;--line:#dfe3e7;--soft:#f2f4f6;--hour:#b9c0c7;--bar:#101418;--sun:#c62828;--sat:#1a56c4;--focus:#1a56c4;--c-inv:#f4cccc;--c-share:#b5f1f1;--c-work:#fff2cc;--c-health:#cfe2f3;--c-rel:#d9ead3;--c-etc:#d9d2e9;--s-inv:#ec4647;--s-share:#00b894;--s-work:#f2a600;--s-health:#257de0;--s-rel:#008a17;--s-etc:#6a4ce2;--s-none:#9aa3ac;--sel:#1a56c426;--hit:#10141812}
+@media(prefers-color-scheme:dark){:root{--bg:#101418;--ink:#eef1f4;--sub:#a3adb8;--line:#2a323a;--soft:#1a2027;--hour:#46515c;--bar:#262e36;--sun:#ff8a80;--sat:#8ab4ff;--focus:#8ab4ff;--c-inv:#5c2d32;--c-share:#0e4b50;--c-work:#51451a;--c-health:#1f3d58;--c-rel:#2b482a;--c-etc:#3d3459;--s-inv:#eb6263;--s-share:#00a888;--s-work:#d28e05;--s-health:#338ced;--s-rel:#0aac23;--s-etc:#9887ef;--s-none:#6b7682;--sel:#8ab4ff33;--hit:#ffffff18}}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.25}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 13px;white-space:nowrap;font-size:15px}
@@ -32,6 +29,7 @@ input[type=text],input[type=number],input[type=date],select{background:var(--bg)
 /* 마우스를 쓰는 화면에서는 촘촘하게. 손가락으로 누르는 화면은 그대로 둡니다 */
 :root{--rh:17px;--gh:20px;--h1:22px;--h2:25px;--fs:12px}
 @media(pointer:coarse){:root{--rh:32px;--gh:32px;--h1:28px;--h2:34px;--fs:13px}}
+@media(pointer:coarse){input[type=date]{-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:left}}
 @media(pointer:fine){button{min-height:32px;padding:0 11px;font-size:14px}input[type=text],input[type=number],input[type=date],select{min-height:32px;font-size:15px}.seg button{min-height:28px}}
 </style>
 </head>
@@ -43,12 +41,13 @@ header .row{padding-block:6px;gap:6px 20px}
 h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
 nav{display:flex;gap:2px;overflow-x:auto}
 nav a{flex:none;color:var(--sub);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;font-size:16px}
-nav a[aria-current]{background:var(--bar);color:#fff;font-weight:700}
+nav a i{font-style:normal}nav a[aria-current]{background:var(--bar);color:#fff;font-weight:700}
 main{padding-block:12px 24px}
+@media(max-width:640px){header .row{gap:4px 8px}header .push{display:contents}h1{flex:1 0 auto;min-width:max-content;white-space:nowrap}header button{min-height:36px;padding:0 10px;font-size:14px}nav{order:1;width:100%;gap:0;justify-content:space-between}nav a{padding:6px 9px;font-size:15px}nav a i{display:none}#status{order:2;width:100%;font-size:13px}}
 </style>
 <header><div class="wrap row">
   <h1>2027 목표실적</h1>
-  <nav aria-label="화면"><a href="#month">월간 목표</a><a href="#week">주간 목표·실행</a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
+  <nav aria-label="화면"><a href="#month">월간<i> 목표</i></a><a href="#week">주간<i> 목표·실행</i></a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
   <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="guideBtn" aria-haspopup="dialog">사용법</button><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
 </div></header>
 <main class="wrap">
@@ -71,7 +70,10 @@ main{padding-block:12px 24px}
 .focus{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin-top:2px}.focus span{display:inline-flex;gap:8px;align-items:center}
 .focus button{min-height:28px;padding:0 9px;font-size:13px}
 @media(max-width:900px){.top{grid-template-columns:minmax(0,1fr);gap:10px}.top .muted{display:none}.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:0}
-.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools>*{flex:none}.tools .push{margin-left:0;flex-wrap:nowrap}}
+.tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tools>*,.acts>*{flex:none}.tools .push{margin-left:0;flex-wrap:nowrap}}
+.acts{display:contents}#dayNav button{padding:0 9px}
+@media(max-width:640px){.tools{flex-wrap:wrap;overflow:visible;padding-bottom:0}#dayNav:empty{display:none}#wTools .seg,#dayNav{width:100%}#wTools .seg button{flex:1;padding:0}#mTools p{display:none}.cats{grid-template-columns:1.25fr 1fr 1fr}
+.acts{display:flex;gap:8px;width:100%;overflow-x:auto;padding-bottom:2px}.g .d,.g .d button{letter-spacing:-.03em}.g .d button{padding:0 5px}}
 
 .gridwrap{overflow:auto;max-height:calc(100dvh - 24px);border:1px solid var(--line);border-radius:10px;overscroll-behavior:auto;outline:0}
 table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:var(--fs);line-height:1.25;user-select:none;-webkit-user-select:none}
@@ -91,9 +93,9 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .g td.cont>span{opacity:.64}.g td.out{color:var(--sub)}
 .g td.nowr::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sun)}
 .c-inv{background:var(--c-inv)!important}.c-share{background:var(--c-share)!important}.c-work{background:var(--c-work)!important}.c-health{background:var(--c-health)!important}.c-rel{background:var(--c-rel)!important}.c-etc{background:var(--c-etc)!important}
-.g td.sel{box-shadow:inset 0 0 0 999px light-dark(#1a56c426,#8ab4ff33)}
+.g td.sel{box-shadow:inset 0 0 0 999px var(--sel)}
 .g td.act{box-shadow:inset 0 0 0 2px var(--focus)}
-#ed{text-align:center;line-height:1.2;position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0 5px!important;font-size:var(--fs)!important;min-height:0!important;opacity:0;caret-color:transparent;cursor:cell;outline:0;z-index:1;pointer-events:none}
+#ed{-webkit-user-select:text;user-select:text;text-align:center;line-height:1.2;position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0 5px!important;font-size:var(--fs)!important;min-height:0!important;opacity:0;caret-color:transparent;cursor:cell;outline:0;z-index:1;pointer-events:none}
 #ed.on{opacity:1;caret-color:auto;cursor:text;pointer-events:auto;box-shadow:inset 0 0 0 2px var(--focus);background:var(--bg)}
 #fh{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;background:var(--focus);border:1px solid var(--bg);cursor:crosshair;z-index:2}
 .gap{border:0!important;background:var(--bg)!important;padding:0!important}
@@ -114,13 +116,13 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <div class="slab"><p>이번 주 투자 시간 (실행)</p><b id="kInv"></b><p id="kSub"></p></div>
     <div class="cats" id="wCats"></div>
   </div>
-  <div class="row tools">
+  <div class="row tools" id="wTools">
     <div class="seg" id="wMode"><button data-m="both">나란히</button><button data-m="p">목표</button><button data-m="a">실행</button><button data-m="day">하루</button></div>
     <span class="row" id="dayNav"></span>
-    <button data-act="tpl">표준계획 채우기</button><button data-act="last">지난주 목표 가져오기</button><button data-act="done">목표를 실행으로 복사</button>
+    <div class="acts"><button data-act="tpl">표준계획 채우기</button><button data-act="last">지난주 목표 가져오기</button><button data-act="done">목표를 실행으로 복사</button>
     <button data-act="ics">캘린더 파일(.ics)</button>
     <button class="touch" id="rangeBtn" aria-pressed="false">범위 선택</button>
-    <span class="row push"><button data-act="undo" title="방금 한 작업을 되돌립니다 (Ctrl+Z)">되돌리기</button><button data-act="redo" title="되돌린 작업을 다시 합니다 (Ctrl+Y)">다시</button></span>
+    <span class="row push"><button data-act="undo" title="방금 한 작업을 되돌립니다 (Ctrl+Z)">되돌리기</button><button data-act="redo" title="되돌린 작업을 다시 합니다 (Ctrl+Y)">다시</button></span></div>
   </div>
   <div class="chips" id="wChips" aria-label="빠른 입력"></div>
   <div class="gridwrap" id="gWeek"></div>
@@ -152,7 +154,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <div class="row caps"><button data-shot="mp" title="보고 있는 달의 목표 표를 이미지로 복사합니다">목표 복사</button><button data-shot="ma" title="보고 있는 달의 실적 표를 입력한 주까지 이미지로 복사합니다">실적 복사</button></div>
   </div>
   <div class="goals" id="goals"></div>
-  <div class="row tools"><h2>요일별 목표</h2><div class="seg" id="mMode"><button data-m="both">나란히</button><button data-m="p">목표</button><button data-m="a">실행</button></div>
+  <div class="row tools" id="mTools"><h2>요일별 목표</h2><div class="seg" id="mMode"><button data-m="both">나란히</button><button data-m="p">목표</button><button data-m="a">실행</button></div>
     <p class="muted">하루 3칸, 중요한 것을 위로. 주간 화면 맨 위에 그대로 표시됩니다.</p>
     <span class="row push"><button data-act="undo">되돌리기</button><button data-act="redo">다시</button></span></div>
   <div class="gridwrap" id="gMonth"></div>
@@ -163,7 +165,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 #v-stats h2{margin-bottom:4px}
 .block{margin-top:36px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-block:8px}
-#year{display:block;width:100%;height:320px;margin-top:6px}#year text{fill:var(--sub);font-size:13px}#year .hit{fill:transparent;cursor:pointer}#year .hit:hover{fill:light-dark(#10141812,#ffffff18)}
+#year{display:block;width:100%;height:320px;margin-top:6px}#year text{fill:var(--sub);font-size:13px}#year .hit{fill:transparent;cursor:pointer}#year .hit:hover{fill:var(--hit)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
 .br{display:grid;grid-template-columns:132px minmax(0,1fr) 116px;gap:12px;align-items:center;font-size:15px;padding-block:7px;border-top:1px solid var(--line)}
 .br .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.br .n small{color:var(--sub);font-size:13px}
@@ -193,7 +195,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 
 <section id="v-template" hidden>
   <h2>표준계획</h2>
-  <p class="muted">반복되는 한 주를 여기에 만들어 두고, 주간 화면의 ‘표준계획 채우기’로 빈 목표 칸에 불러옵니다. 스프레드시트의 표준계획이 들어 있으며, 비어 있던 금요일은 평일 업무 시간대만 채워 두었습니다.</p>
+  <p class="muted">반복되는 한 주를 여기에 만들어 두고, 주간 화면의 ‘표준계획 채우기’로 빈 목표 칸에 불러옵니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p>
   <div class="row tools"><button data-act="tpl">보고 있는 주에 채우기</button><span class="row push"><button data-act="undo">되돌리기</button><button data-act="redo">다시</button></span></div>
   <div class="gridwrap" id="gTpl"></div>
 </section>
@@ -205,6 +207,8 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .tags span{display:inline-flex;align-items:center;border-radius:8px;padding-left:10px;font-size:15px}.tags span button{border:0;background:none;min-height:34px;padding:0 9px;font-size:16px}
 .tags input{width:150px;min-height:38px!important}
 @media(max-width:640px){.kwrow{grid-template-columns:minmax(0,1fr)}}
+#news{max-width:760px}.nw{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 20px;font-size:15px}.nw b{display:block;font-size:16px}.nw ul{margin:0;padding-left:1.1em}.nw li+li{margin-top:3px}
+#newsList{margin-top:12px}#news summary{cursor:pointer;padding:10px 0;border-top:1px solid var(--line);font-size:15px}@media(max-width:640px){.nw{grid-template-columns:minmax(0,1fr)}.nw>div b,.nw>div span{display:inline;margin-right:8px}}
 </style>
 <section id="v-keywords" hidden>
   <h2>자동 색상 전환 키워드</h2>
@@ -216,7 +220,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <div class="row"><button id="invNew"></button><button id="invRules">보안 규칙 복사</button><a id="invGo" target="_blank" rel="noopener" style="color:var(--focus);padding:4px 8px">Firebase 규칙 화면 열기</a><button id="invMsg">초대 문구 복사</button></div>
     <textarea id="invText" readonly hidden aria-label="복사할 내용" style="width:100%;min-height:150px;margin-top:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink)"></textarea></div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
-  <p class="block muted" id="ver"></p>
+  <div class="block" id="news"><h2>업데이트 소식</h2><p class="muted" id="ver"></p><div id="newsList"></div></div>
 </section>
 
 <style>
@@ -265,7 +269,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 <div id="g-month" hidden><p>이번 달에 꼭 이룰 것과 날짜별 목표를 정하는 화면입니다.</p><dl><dt>집중 목표 3가지</dt><dd>목표, 기한, 목표 횟수를 적습니다. 주간 화면 위쪽에도 보입니다.</dd><dt><span class="k">−</span><span class="k">+</span></dt><dd>집중 목표를 실행한 횟수를 하나씩 빼거나 더합니다.</dd><dt><span class="k">달성</span></dt><dd>이룬 집중 목표에 표시합니다.</dd><dt>요일별 목표</dt><dd>하루에 3칸이며, 중요한 것을 위에 적습니다. 주간 화면 맨 위의 목표 1~3과 같은 칸이라 한쪽을 고치면 함께 바뀝니다.</dd></dl><h3>버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span></dt><dd>지난달과 다음 달로 옮깁니다. 가운데 목록에서 달을 바로 고를 수도 있습니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span></dt><dd>목표와 실행을 함께 보거나 하나만 봅니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 달의 표를 이미지로 복사합니다. 실적은 입력한 주까지만 담깁니다.</dd><dt>표 왼쪽의 주 번호</dt><dd>누르면 그 주의 주간 화면이 열립니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>아래 그래프</h3><p>적어 둔 요일별 목표 전체를 100%로 보고 분류별 비율을 보여 줍니다. 옅은 막대가 목표, 진한 막대가 실행입니다.</p></div>
 <div id="g-week" hidden><p>시간을 계획하고, 실제로 어떻게 보냈는지 적는 화면입니다. 표 맨 위 세 줄은 그날의 목표이고, 그 아래가 시간표입니다. 시간표는 30분 단위이며 새벽 2시부터 7시까지는 1시간 단위입니다.</p><h3>목표를 채울 때</h3><dl><dt><span class="k">표준계획 채우기</span></dt><dd>미리 만들어 둔 한 주 일과를 목표의 빈 칸에 넣습니다.</dd><dt><span class="k">지난주 목표 가져오기</span></dt><dd>지난주의 시간 계획을 목표의 빈 칸에 넣습니다.</dd><dt>빠른 입력 단어</dt><dd>칸을 고르고 표 위의 단어를 누르면 바로 입력됩니다. ‘지우기’를 누르면 칸이 비워집니다.</dd></dl><h3>실행을 채울 때</h3><dl><dt><span class="k">목표대로</span></dt><dd>그날의 목표를 실행의 빈 칸에 옮깁니다. 계획대로 보낸 날에 씁니다. 실행 표의 날짜 옆에 있고, 컴퓨터에서는 날짜에 마우스를 올리면 나타납니다.</dd><dt><span class="k">목표를 실행으로 복사</span></dt><dd>한 주의 목표를 실행의 빈 칸에 한 번에 옮깁니다. ‘하루’ 보기에서는 그날만 옮깁니다.</dd></dl><p>표준계획, 지난주 목표, 목표대로, 실행으로 복사는 모두 빈 칸만 채우므로 이미 적은 내용은 바뀌지 않습니다.</p><h3>그 밖의 버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span><span class="k">이번 주</span></dt><dd>다른 주로 옮기거나 이번 주로 돌아옵니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span><span class="k">하루</span></dt><dd>보는 방식을 바꿉니다. 휴대폰에서는 ‘하루’가 보기 편합니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 주의 표를 이미지로 복사합니다. 실적은 입력한 날까지만 담깁니다.</dd><dt><span class="k">캘린더 파일(.ics)</span></dt><dd>목표에 적은 투자·나눔·관계 일정을 캘린더 앱에 넣을 수 있는 파일로 저장합니다. 10분 전 알림이 함께 들어갑니다.</dd><dt><span class="k">+1</span></dt><dd>집중 목표를 실행한 횟수를 하나 더합니다. 월간 목표에서 목표 횟수를 적으면 나타납니다.</dd><dt><span class="k">범위 선택</span></dt><dd>태블릿과 휴대폰에만 보입니다. 첫 칸을 누르고 이 버튼을 켠 뒤 마지막 칸을 누르면 그 사이가 모두 선택됩니다. 이어서 빠른 입력 단어를 누르면 한 번에 채워집니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>키보드 단축키</h3><dl><dt>방향키</dt><dd>칸 이동. Shift와 함께 누르면 여러 칸 선택</dd><dt>Enter, F2</dt><dd>적힌 내용 고치기</dd><dt>Delete</dt><dd>지우기</dd><dt>Ctrl+C, X, V</dt><dd>복사, 잘라내기, 붙여넣기. 엑셀이나 구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</dd><dt>Ctrl+Z, Y</dt><dd>되돌리기, 다시</dd><dt>Ctrl+D</dt><dd>고른 칸의 첫 줄을 아래로 채우기</dd></dl><p>선택한 칸 모서리의 점을 끌어도 같은 내용이 채워집니다.</p></div>
 <div id="g-stats" hidden><p>실행 칸에 적은 내용을 분류별 시간으로 모아 보여 줍니다.</p><dl><dt>위쪽 그래프</dt><dd>1년 동안의 주별 실행 시간입니다. 막대를 누르면 그 주의 결과가 아래에 나옵니다.</dd><dt><span class="k">전체</span><span class="k">나눔</span><span class="k">업무</span></dt><dd>분류를 고르면 그 분류의 시간만 그래프로 봅니다.</dd><dt>분류별 목표와 실행</dt><dd>고른 주에 계획한 시간과 실제로 쓴 시간을 비교합니다.</dd><dt>키워드별 실행 시간</dt><dd>임장, 강의처럼 적은 키워드마다 몇 시간을 썼는지 보여 줍니다.</dd><dt>색이 정해지지 않은 실행</dt><dd>분류되지 않은 말이 있을 때만 보입니다. 분류를 고르면 키워드로 등록되고 통계에 바로 반영됩니다.</dd><dt><span class="k">이 주 입력하러 가기</span></dt><dd>고른 주의 주간 화면을 엽니다.</dd><dt><span class="k">CSV로 저장</span></dt><dd>주별 시간표를 엑셀에서 열 수 있는 파일로 저장합니다.</dd></dl></div>
-<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl></div>
+<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl><h3>업데이트 소식</h3><p>사이트가 바뀔 때마다 버전과 바뀐 내용을 ‘키워드·백업’ 화면 맨 아래에 적어 둡니다.</p></div>
 </div></dialog>
 <div id="tip" hidden></div>
 <style>#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;background:var(--bar);color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 32px);font-size:15px;min-height:52px;padding-right:18px}#toast button{flex:none;color:#101418;background:var(--key);border:0}</style>
@@ -276,7 +280,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.104249';/*VER*/
+const VER='20261231.105216';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -590,7 +594,7 @@ function weekSummary(){const a=agg(V.w),b=V.w?agg(V.w-1):null;
   const mid=add(WEEKS[V.w],3),mo=mid.getFullYear()==2027?mid.getMonth()+1:mid.getFullYear()<2027?1:12,g=[1,2,3].filter(i=>S.get('m2027'+p2(mo),'f'+i+'t'));
   $('#wFocus').innerHTML=g.length?`<b>${mo}월 집중 목표</b>`+g.map(i=>{const q=k=>S.get('m2027'+p2(mo),'f'+i+k)||'',n=+q('n');return`<span${q('x')?' style="text-decoration:line-through;color:var(--sub)"':''}>${esc(q('t'))}${n?` ${+q('c')}/${n}회<button data-plus="${mo}-${i}" aria-label="${esc(q('t'))} 1회 추가">+1</button>`:''}</span>`}).join(''):`<a href="#month" style="color:inherit">${mo}월 집중 목표 정하기</a>`}
 function renderWeek(){const s=WEEKS[V.w];$('#wSel').value=V.w;$('#wPrev').disabled=!V.w;$('#wNext').disabled=V.w==52;press('#wMode',V.wm);
-  $('#dayNav').innerHTML=V.wm=='day'?`<div class="seg">${[...DOW].map((x,i)=>`<button data-day="${i}" aria-pressed="${i==V.day}" style="padding:0 9px" class="${dcls(add(s,i))}">${x}</button>`).join('')}</div>`:'';
+  $('#dayNav').innerHTML=V.wm=='day'?`<div class="seg">${[...DOW].map((x,i)=>`<button data-day="${i}" aria-pressed="${i==V.day}" class="${dcls(add(s,i))}">${x}</button>`).join('')}</div>`:'';
   chips();weekSummary();mountWeek();weekSum()}
 const press=(id,m)=>$$(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));
 
@@ -760,7 +764,24 @@ function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum()}if(['week',
 function toNow(){const x=$('#gWeek .nowr'),w=$('#gWeek');if(x)w.scrollTop=Math.max(0,x.parentNode.offsetTop-w.clientHeight/2)}
 function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','setup'].includes(h)?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='week')toNow();scrollTo(0,0)}
 addEventListener('hashchange',route);
-$('#ver').textContent='사이트 버전 '+VER;
+/* ---------- 업데이트 소식: 사용자가 알 만한 변경을 올릴 때마다 맨 위에 한 줄 추가합니다. 버전 번호는 줄 수로 자동으로 매겨집니다 ---------- */
+const NEWS=[
+  ['2026-12-31',['휴대폰 화면을 다듬었습니다. 메뉴 다섯 개와 요일 버튼이 한 화면에 모두 보입니다.','오래된 휴대폰에서도 색이 제대로 나오게 했습니다.','업데이트 소식 칸을 추가했습니다.']],
+  ['2026-12-31',['상단에 ‘사용법’ 버튼을 추가했습니다.','어두운 화면에서 ‘목표대로’ 버튼 글자가 안 보이던 문제를 고쳤습니다.']],
+  ['2026-12-31',['초대 코드로 가입해 스터디원이 함께 쓸 수 있습니다. 기록은 각자 계정에 따로 저장됩니다.']],
+  ['2026-12-30',['빠른 입력 단어를 분류별로 묶었습니다.','되돌리기와 다시 버튼을 오른쪽 끝으로 모았습니다.']],
+  ['2026-12-30',['목표와 실적 표를 이미지로 복사하는 버튼을 추가했습니다.','칸 높이를 줄여 한 화면에 더 많이 보입니다.','방향키로 옮기면 선택한 칸이 가운데에 옵니다.']],
+  ['2026-12-30',['월간·주간 화면 아래에 분류별 그래프를 추가했습니다.']],
+  ['2026-12-30',['한 칸에 키워드가 여러 개면 먼저 나오는 키워드로 분류합니다.']],
+  ['2026-12-30',['시간을 07:00~07:30처럼 범위로 표시하고, 새벽은 1시간 단위로 묶었습니다.','칸에 적은 글자를 가운데로 맞췄습니다.']],
+  ['2026-12-30',['월간 목표, 주간 목표·실행, 통계, 표준계획을 갖춘 첫 버전입니다.','구글 계정으로 로그인하면 여러 기기에서 이어서 쓸 수 있습니다.']]
+];
+const nDate=d=>{const[y,m,x]=d.split('-');return`${y}. ${+m}. ${+x}.`},nItem=([d,l],i)=>`<div class="nw"><div><b>버전 ${NEWS.length-i}</b><span class="muted">${nDate(d)}</span></div><ul>${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+$('#ver').textContent=`지금 버전 ${NEWS.length} (${VER})`;
+$('#newsList').innerHTML=NEWS.slice(0,3).map(nItem).join('')+(NEWS.length>3?`<details><summary>이전 소식 ${NEWS.length-3}개 보기</summary>${NEWS.slice(3).map((n,i)=>nItem(n,i+3)).join('')}</details>`:'');
+function openNews(){if(V.tab!='keywords'){V.tab='keywords';history.pushState(null,'','#keywords');route()}$('#news').scrollIntoView()}
+/* 새 버전을 처음 연 사람에게 한 번만 알림. 처음 온 사람에게는 띄우지 않습니다 */
+function tellNews(){try{const k='goal2027-news',o=+localStorage.getItem(k);localStorage.setItem(k,NEWS.length);if(o&&o<NEWS.length)toast(`버전 ${NEWS.length}로 업데이트되었습니다.`,['바뀐 내용 보기',openNews])}catch{}}
 $('#wSel').innerHTML=WEEKS.map((w,i)=>`<option value="${i}">${i+1}주 (${md(w)}~${md(add(w,6))})</option>`).join('');
 $('#mSel').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">2027년 ${i+1}월</option>`).join('');
 setInterval(()=>{const k=key(new Date);if(k!=T){T=k;if(!editing&&!['keywords','setup'].includes(V.tab))render()}},60000);
@@ -770,7 +791,7 @@ async function checkVer(){if(!location.protocol.startsWith('http')||Date.now()-v
   try{const t=await(await fetch(location.pathname+'?check='+vT,{cache:'no-store'})).text(),v=t.match(/const VER='([\w.-]+)';\/\*VER\*\//)?.[1];
     if(v&&v>VER){clearTimeout(toT);const b=$('#toast'),s=document.createElement('span'),u=document.createElement('button');s.textContent='사이트가 새 버전으로 바뀌었습니다.';u.id='reloadBtn';u.textContent='새로고침';u.onclick=()=>{if(editing)commit();writeLocal();location.replace(location.pathname+'?v='+v+location.hash)};b.replaceChildren(s,u);b.hidden=false}}catch{}}
 addEventListener('visibilitychange',checkVer);setInterval(checkVer,60000);
-route();connect();checkVer();
+route();connect();checkVer();tellNews();
 }
 </script>
 </body>
