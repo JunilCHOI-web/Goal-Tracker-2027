@@ -49,7 +49,7 @@ main{padding-block:12px 24px}
 <header><div class="wrap row">
   <h1>2027 목표실적</h1>
   <nav aria-label="화면"><a href="#month">월간 목표</a><a href="#week">주간 목표·실행</a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
-  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
+  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="guideBtn" aria-haspopup="dialog">사용법</button><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
 </div></header>
 <main class="wrap">
 
@@ -84,7 +84,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .g .side{background:var(--bar);color:#fff;font-size:14px;font-weight:700;border-color:var(--bar)}
 .g .d{background:var(--soft);font-size:14px;font-weight:700;overflow:hidden;white-space:nowrap}.g .d small{font-weight:500;font-size:13px;margin-left:3px}
 .g .d button{position:absolute;right:2px;top:2px;min-height:20px;padding:0 6px;font-size:12px;border-radius:6px;opacity:0}.g .d:hover button,.g .d button:focus-visible{opacity:1}
-.g .today{background:var(--key);color:#101418!important}
+.g .today{background:var(--key);color:#101418!important}.g .d button{color:var(--ink)}
 .sun{color:var(--sun)}.sat{color:var(--sat)}
 .g td{text-align:center;vertical-align:middle}.g td>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none}
 .g tr.h>*{border-bottom-color:var(--line)}.g tr.hh>*{border-bottom-color:var(--hour)}
@@ -205,7 +205,6 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .tags span{display:inline-flex;align-items:center;border-radius:8px;padding-left:10px;font-size:15px}.tags span button{border:0;background:none;min-height:34px;padding:0 9px;font-size:16px}
 .tags input{width:150px;min-height:38px!important}
 @media(max-width:640px){.kwrow{grid-template-columns:minmax(0,1fr)}}
-.help{max-width:70ch;padding-left:1.2em;margin:10px 0 0}.help li{margin-bottom:6px}
 </style>
 <section id="v-keywords" hidden>
   <h2>자동 색상 전환 키워드</h2>
@@ -217,14 +216,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <div class="row"><button id="invNew"></button><button id="invRules">보안 규칙 복사</button><a id="invGo" target="_blank" rel="noopener" style="color:var(--focus);padding:4px 8px">Firebase 규칙 화면 열기</a><button id="invMsg">초대 문구 복사</button></div>
     <textarea id="invText" readonly hidden aria-label="복사할 내용" style="width:100%;min-height:150px;margin-top:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink)"></textarea></div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
-  <div class="block"><h2>사용법</h2><p class="muted" id="ver"></p><ol class="help">
-    <li>월간 목표에서 이번 달 집중 목표 3가지를 목표, 기한, 횟수로 적습니다.</li>
-    <li>요일별 목표를 하루 3칸까지 적습니다. 주간 화면 위쪽에 자동으로 나타나고, 어느 쪽에서 고쳐도 같이 바뀝니다.</li>
-    <li>주간 화면의 목표 칸에 시간을 계획합니다. 오전 7시부터 다음 날 오전 2시까지는 30분, 그 밖의 시간은 1시간 단위입니다. 표준계획이나 지난주 목표를 불러온 뒤 고치면 빠릅니다.</li>
-    <li>하루를 보낸 뒤 실행 칸을 적습니다. 계획대로 한 날은 날짜 옆 ‘목표대로’를 누르세요.</li>
-    <li>목실감을 쓸 때는 주간·월간 화면 위쪽의 ‘목표 복사’, ‘실적 복사’ 버튼을 누르고 글쓰기 창에 붙여넣습니다. 보고 있는 주(또는 달)가 이미지로 복사되고, 실적은 입력한 곳까지만 담깁니다.</li>
-    <li>통계에서 주별 투자 시간과 키워드별 실적을 확인합니다.</li>
-  </ol><p class="muted" style="margin-top:10px">단축키: 방향키 이동, Shift+방향키 범위, Enter·F2 고치기, Delete 지우기, Ctrl+C·V·X, Ctrl+Z·Y, Ctrl+D 아래로 채우기. 선택 칸 모서리의 점을 끌어도 채워집니다. 여러 칸을 골라 입력하면 한 번에 채워지고, 엑셀·구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</p></div>
+  <p class="block muted" id="ver"></p>
 </section>
 
 <style>
@@ -250,6 +242,31 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 <dialog id="shot" aria-labelledby="shotT"><h2 id="shotT"></h2><p class="muted" id="shotP"></p><img id="shotImg" alt=""><div class="row"><button class="go" id="shotCopy">이미지 복사</button><button id="shotSave">이미지 저장</button><button class="push" id="shotClose">닫기</button></div></dialog>
 <style>#joinD{border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px))}#joinD::backdrop{background:#0008}#joinD p{margin-top:8px;font-size:15px}#joinD input{width:100%;margin-top:14px;font-size:20px;text-align:center;letter-spacing:.08em;min-height:46px}#joinD .go{background:var(--key);color:#101418;border:0;font-weight:700}</style>
 <dialog id="joinD" aria-labelledby="joinT"><form id="joinF"><h2 id="joinT">초대 코드를 입력하세요</h2><p>스터디에서 받은 코드를 처음 한 번만 입력하면 이 계정에 기록이 저장됩니다.</p><input type="text" id="joinC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-describedby="joinE" aria-label="초대 코드"><p id="joinE" role="alert" style="color:var(--sun)"></p><p class="muted">기록은 다른 스터디원에게 보이지 않습니다. 사이트 운영자는 관리 화면에서 기록을 볼 수 있습니다.</p><div class="row" style="margin-top:14px"><button class="go" id="joinGo">시작하기</button><button type="button" id="joinX">나중에</button></div></form></dialog>
+<style>
+#guide{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));height:min(760px,calc(100dvh - 32px));max-height:none}#guide[open]{display:flex;flex-direction:column}#guide::backdrop{background:#0008}
+#guide .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px 24px}#guide .tb{flex:none;padding:0 24px 12px;border-bottom:1px solid var(--line)}
+#guide .bd{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 28px;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;outline:0}
+#guide h3{font-size:16px;margin:24px 0 6px}#guide .bd h3:first-child{margin-top:0}#guide p+p,#guide dl+p,#guide p+dl{margin-top:8px}#guide ol{margin:12px 0 0;padding-left:1.5em}#guide li{margin-bottom:6px}
+#guide dl{margin:0;display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--line)}#guide dt,#guide dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}#guide dt{font-weight:600;padding-right:14px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+#guide .k{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:0 8px;font-size:14px;line-height:24px}#guide .cs{display:flex;flex-wrap:wrap;gap:6px}#guide .cs span{border-radius:7px;padding:2px 10px;font-size:14px}
+@media(max-width:600px){#guide .hd{padding:12px 12px 8px 16px}#guide .tb{padding:0 16px 10px}#guide .bd{padding:14px 16px 24px}#guide dl{grid-template-columns:minmax(0,1fr)}#guide dt{border-bottom:0;padding-bottom:2px}#guide dd{padding-top:2px}}
+</style>
+<dialog id="guide" aria-labelledby="guideT"><div class="hd"><h2 id="guideT">사용법</h2><button id="guideX">닫기</button></div><div class="tb scroll"><div class="seg" id="guideTabs"><button data-g="start" aria-pressed="true">시작하기</button><button data-g="month" aria-pressed="false">월간 목표</button><button data-g="week" aria-pressed="false">주간 목표·실행</button><button data-g="stats" aria-pressed="false">통계</button><button data-g="set" aria-pressed="false">표준계획·키워드</button></div></div><div class="bd" id="guideB" tabindex="-1">
+<div id="g-start"><p>목표를 먼저 적고, 하루를 보낸 뒤 실행을 적습니다. 둘을 비교한 결과가 통계에 쌓입니다.</p>
+<ol><li><b>달이 시작되면</b> 월간 목표에 집중 목표 3가지와 요일별 목표를 적습니다.</li>
+<li><b>주가 시작되면</b> 주간 목표·실행의 목표 칸에 시간 계획을 적습니다.</li>
+<li><b>하루가 끝나면</b> 실행 칸에 실제로 한 일을 적습니다.</li>
+<li><b>목실감을 쓸 때</b> ‘목표 복사’나 ‘실적 복사’를 누르고 글쓰기 창에 붙여넣습니다.</li>
+<li><b>한 주가 끝나면</b> 통계에서 투자 시간과 달성률을 봅니다.</li></ol>
+<h3>칸에 입력하기</h3><dl><dt>컴퓨터</dt><dd>칸을 클릭하고 바로 입력한 뒤 Enter를 누릅니다. 여러 칸을 끌어서 고른 뒤 입력하면 한 번에 채워집니다.</dd><dt>태블릿·휴대폰</dt><dd>칸을 한 번 누르면 선택되고, 한 번 더 누르면 입력할 수 있습니다.</dd></dl>
+<h3>칸 색</h3><p>‘강의’, ‘업무’ 같은 키워드를 적으면 색이 자동으로 바뀌고 통계에 잡힙니다.</p><p class="cs"><span class="c-inv">투자/성장/스터디</span><span class="c-share">나눔</span><span class="c-work">업무</span><span class="c-health">건강</span><span class="c-rel">관계</span><span class="c-etc">기타</span></p>
+<h3>저장</h3><p>입력하면 자동으로 저장됩니다. 화면 위쪽에 ‘내 계정에 저장됨’이 보이면 저장이 끝난 것입니다. 다른 기기에서도 같은 구글 계정으로 로그인하면 이어서 쓸 수 있습니다.</p>
+<p>기록은 다른 스터디원에게 보이지 않습니다. 사이트 운영자는 관리 화면에서 볼 수 있습니다.</p></div>
+<div id="g-month" hidden><p>이번 달에 꼭 이룰 것과 날짜별 목표를 정하는 화면입니다.</p><dl><dt>집중 목표 3가지</dt><dd>목표, 기한, 목표 횟수를 적습니다. 주간 화면 위쪽에도 보입니다.</dd><dt><span class="k">−</span><span class="k">+</span></dt><dd>집중 목표를 실행한 횟수를 하나씩 빼거나 더합니다.</dd><dt><span class="k">달성</span></dt><dd>이룬 집중 목표에 표시합니다.</dd><dt>요일별 목표</dt><dd>하루에 3칸이며, 중요한 것을 위에 적습니다. 주간 화면 맨 위의 목표 1~3과 같은 칸이라 한쪽을 고치면 함께 바뀝니다.</dd></dl><h3>버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span></dt><dd>지난달과 다음 달로 옮깁니다. 가운데 목록에서 달을 바로 고를 수도 있습니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span></dt><dd>목표와 실행을 함께 보거나 하나만 봅니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 달의 표를 이미지로 복사합니다. 실적은 입력한 주까지만 담깁니다.</dd><dt>표 왼쪽의 주 번호</dt><dd>누르면 그 주의 주간 화면이 열립니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>아래 그래프</h3><p>적어 둔 요일별 목표 전체를 100%로 보고 분류별 비율을 보여 줍니다. 옅은 막대가 목표, 진한 막대가 실행입니다.</p></div>
+<div id="g-week" hidden><p>시간을 계획하고, 실제로 어떻게 보냈는지 적는 화면입니다. 표 맨 위 세 줄은 그날의 목표이고, 그 아래가 시간표입니다. 시간표는 30분 단위이며 새벽 2시부터 7시까지는 1시간 단위입니다.</p><h3>목표를 채울 때</h3><dl><dt><span class="k">표준계획 채우기</span></dt><dd>미리 만들어 둔 한 주 일과를 목표의 빈 칸에 넣습니다.</dd><dt><span class="k">지난주 목표 가져오기</span></dt><dd>지난주의 시간 계획을 목표의 빈 칸에 넣습니다.</dd><dt>빠른 입력 단어</dt><dd>칸을 고르고 표 위의 단어를 누르면 바로 입력됩니다. ‘지우기’를 누르면 칸이 비워집니다.</dd></dl><h3>실행을 채울 때</h3><dl><dt><span class="k">목표대로</span></dt><dd>그날의 목표를 실행의 빈 칸에 옮깁니다. 계획대로 보낸 날에 씁니다. 실행 표의 날짜 옆에 있고, 컴퓨터에서는 날짜에 마우스를 올리면 나타납니다.</dd><dt><span class="k">목표를 실행으로 복사</span></dt><dd>한 주의 목표를 실행의 빈 칸에 한 번에 옮깁니다. ‘하루’ 보기에서는 그날만 옮깁니다.</dd></dl><p>표준계획, 지난주 목표, 목표대로, 실행으로 복사는 모두 빈 칸만 채우므로 이미 적은 내용은 바뀌지 않습니다.</p><h3>그 밖의 버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span><span class="k">이번 주</span></dt><dd>다른 주로 옮기거나 이번 주로 돌아옵니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span><span class="k">하루</span></dt><dd>보는 방식을 바꿉니다. 휴대폰에서는 ‘하루’가 보기 편합니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 주의 표를 이미지로 복사합니다. 실적은 입력한 날까지만 담깁니다.</dd><dt><span class="k">캘린더 파일(.ics)</span></dt><dd>목표에 적은 투자·나눔·관계 일정을 캘린더 앱에 넣을 수 있는 파일로 저장합니다. 10분 전 알림이 함께 들어갑니다.</dd><dt><span class="k">+1</span></dt><dd>집중 목표를 실행한 횟수를 하나 더합니다. 월간 목표에서 목표 횟수를 적으면 나타납니다.</dd><dt><span class="k">범위 선택</span></dt><dd>태블릿과 휴대폰에만 보입니다. 첫 칸을 누르고 이 버튼을 켠 뒤 마지막 칸을 누르면 그 사이가 모두 선택됩니다. 이어서 빠른 입력 단어를 누르면 한 번에 채워집니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>키보드 단축키</h3><dl><dt>방향키</dt><dd>칸 이동. Shift와 함께 누르면 여러 칸 선택</dd><dt>Enter, F2</dt><dd>적힌 내용 고치기</dd><dt>Delete</dt><dd>지우기</dd><dt>Ctrl+C, X, V</dt><dd>복사, 잘라내기, 붙여넣기. 엑셀이나 구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</dd><dt>Ctrl+Z, Y</dt><dd>되돌리기, 다시</dd><dt>Ctrl+D</dt><dd>고른 칸의 첫 줄을 아래로 채우기</dd></dl><p>선택한 칸 모서리의 점을 끌어도 같은 내용이 채워집니다.</p></div>
+<div id="g-stats" hidden><p>실행 칸에 적은 내용을 분류별 시간으로 모아 보여 줍니다.</p><dl><dt>위쪽 그래프</dt><dd>1년 동안의 주별 실행 시간입니다. 막대를 누르면 그 주의 결과가 아래에 나옵니다.</dd><dt><span class="k">전체</span><span class="k">나눔</span><span class="k">업무</span></dt><dd>분류를 고르면 그 분류의 시간만 그래프로 봅니다.</dd><dt>분류별 목표와 실행</dt><dd>고른 주에 계획한 시간과 실제로 쓴 시간을 비교합니다.</dd><dt>키워드별 실행 시간</dt><dd>임장, 강의처럼 적은 키워드마다 몇 시간을 썼는지 보여 줍니다.</dd><dt>색이 정해지지 않은 실행</dt><dd>분류되지 않은 말이 있을 때만 보입니다. 분류를 고르면 키워드로 등록되고 통계에 바로 반영됩니다.</dd><dt><span class="k">이 주 입력하러 가기</span></dt><dd>고른 주의 주간 화면을 엽니다.</dd><dt><span class="k">CSV로 저장</span></dt><dd>주별 시간표를 엑셀에서 열 수 있는 파일로 저장합니다.</dd></dl></div>
+<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl></div>
+</div></dialog>
 <div id="tip" hidden></div>
 <style>#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;background:var(--bar);color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 32px);font-size:15px;min-height:52px;padding-right:18px}#toast button{flex:none;color:#101418;background:var(--key);border:0}</style>
 <div id="toast" role="status" hidden></div>
@@ -259,7 +276,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.092154';/*VER*/
+const VER='20261231.104249';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -340,7 +357,7 @@ function needJoin(){unsub?.();unsub=null;cloud='join';ready=false;showStatus();i
 $('#join').onclick=()=>{$('#joinE').textContent='';$('#joinD').showModal()};$('#joinX').onclick=()=>$('#joinD').close();
 $('#joinC').oninput=()=>$('#joinE').textContent='';
 $('#joinF').onsubmit=async e=>{e.preventDefault();const c=norm($('#joinC').value),b=$('#joinGo');if(!c)return $('#joinE').textContent='초대 코드를 입력해 주세요.';b.disabled=true;
-  try{await F.setDoc(F.doc(F.getFirestore(),'members',me.uid),{code:c,at:F.serverTimestamp()});$('#joinD').close();$('#joinC').value='';toast('가입되었습니다. 이제 이 계정에 저장됩니다.');listen(me)}
+  try{await F.setDoc(F.doc(F.getFirestore(),'members',me.uid),{code:c,at:F.serverTimestamp()});$('#joinD').close();$('#joinC').value='';toast('가입되었습니다. 이제 이 계정에 저장됩니다.',['사용법 보기',openGuide]);listen(me)}
   catch(x){$('#joinE').textContent=(x?.code||'').includes('permission-denied')?'코드가 맞지 않습니다. 운영자에게 받은 코드를 다시 확인해 주세요.':'연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
   finally{b.disabled=false}};
 /* 가입 문서 없이 쓸 수 있는 계정은 규칙에 이메일이 적힌 운영자뿐입니다 */
@@ -537,7 +554,7 @@ function mountWeek(){
   const line=(f,time)=>cols.map((c,i)=>(both&&i==7?`<th class="gap"></th>${time('tm tm2')}`:'')+f(c,i)).join('');
   const L={p:'목표',a:'실행'},t0=t=>c=>`<th class="${c}">${t}</th>`;
   const side=both?`<tr><th class="tm side"></th><th class="side" colspan="7">목표</th><th class="gap"></th><th class="side" colspan="8">실행</th></tr>`:V.wm=='day'?`<tr><th class="tm side"></th><th class="side">목표</th><th class="side">실행</th></tr>`:`<tr><th class="tm side"></th><th class="side" colspan="7">${L[V.wm]}</th></tr>`;
-  const head=line(([s,d])=>`<th class="d ${key(d)==T?'today':dcls(d)}" title="${esc(HOL[key(d)]||'')}">${V.wm=='day'?md(d):d.getMonth()+1+'/'+d.getDate()} ${DOW[d.getDay()]}<small>${HOL[key(d)]||''}</small>${s=='a'?`<button data-copy="${key(d)}" tabindex="-1">목표대로</button>`:''}</th>`,t0(''));
+  const head=line(([s,d])=>`<th class="d ${key(d)==T?'today':dcls(d)}" title="${esc(HOL[key(d)]||'')}">${d.getMonth()+1+'/'+d.getDate()} ${DOW[d.getDay()]}<small>${HOL[key(d)]||''}</small>${s=='a'?`<button data-copy="${key(d)}" tabindex="-1">목표대로</button>`:''}</th>`,t0(''));
   const goals=[0,1,2].map(r=>`<tr><th class="tm">목표 ${r+1}</th>${line((c,i)=>cell(r,i),t0('실행 '+(r+1)))}</tr>`).join('');
   const body=ROWS.map((w,i)=>`<tr class="${hourEnd(w)?'hh':'h'}"><th class="tm">${rowT(w)}</th>${line((c,j)=>cell(i+3,j,i==rowOf(ns)&&key(c[1])==nowK?'nowr':''),t0(rowT(w)))}</tr>`).join('');
   const cg=`<col class="tc">`+cols.map((_,i)=>(both&&i==7?'<col style="width:10px"><col class="tc">':'')+'<col>').join('');
@@ -681,6 +698,12 @@ async function copyShot(t,name){const job=drawShot([t]).then(c=>new Promise((ok,
 function doShot(k){const s=k[1],L=SIDE[s],w=V.w;
   if(k[0]=='w'){const l=lastDay(w,s);return l<0?toast(`${w+1}주에는 아직 입력한 ${s=='p'?'목표가':'실적이'} 없습니다.`):copyShot(shotWeek(w,s,s=='p'?weekDays(w):weekDays(w).slice(0,l+1)),`${w+1}주 ${L}`)}
   const t=shotMonth(V.m,s);return t?copyShot(t,`${V.m}월 ${L}`):toast(`${V.m}월에는 아직 입력한 요일별 ${s=='p'?'목표가':'실적이'} 없습니다.`)}
+
+/* ---------- 사용법 팝업: 화면이나 버튼을 바꾸면 #guide의 설명도 함께 고칩니다 ---------- */
+function openGuide(){$('#guide').showModal();$('#guideB').focus({preventScroll:true})}
+$('#guideBtn').onclick=openGuide;$('#guideX').onclick=()=>$('#guide').close();
+$('#guide').onclick=e=>{if(e.target.id=='guide')$('#guide').close()};
+$('#guideTabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;for(const x of $$('#guideTabs button')){x.setAttribute('aria-pressed',x==b);$('#g-'+x.dataset.g).hidden=x!=b}b.scrollIntoView({block:'nearest',inline:'nearest'});$('#guideB').scrollTop=0};
 
 /* ---------- 키워드 ---------- */
 function renderKw(){renderInvite();const f=document.activeElement?.id;$('#kwList').innerHTML=CATS.map(c=>`<div class="kwrow"><h3><i class="sw" style="background:var(--s-${c.id})"></i>${c.name}</h3><div class="tags">${kws(c.id).map(k=>`<span class="c-${c.id}">${esc(k)}<button data-del="${esc(k)}" data-c="${c.id}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwNew-${c.id}" placeholder="키워드 추가" aria-label="${c.name} 키워드 추가"></div></div>`).join('');if(f?.startsWith('kwNew'))$('#'+f)?.focus()}
