@@ -43,12 +43,13 @@ nav{display:flex;gap:2px;overflow-x:auto}
 nav a{flex:none;color:var(--sub);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;font-size:16px}
 nav a i{font-style:normal}nav a[aria-current]{background:var(--bar);color:#fff;font-weight:700}
 main{padding-block:12px 24px}
-@media(max-width:640px){header .row{gap:4px 8px}header .push{display:contents}h1{flex:1 0 auto;min-width:max-content;white-space:nowrap}header button{min-height:36px;padding:0 10px;font-size:14px}nav{order:1;width:100%;gap:0;justify-content:space-between}nav a{padding:6px 9px;font-size:15px}nav a i{display:none}#status{order:2;width:100%;font-size:13px}}
+@media(max-width:640px){header .row{gap:4px 8px}header .push{display:contents}h1{flex:1 0 auto;min-width:max-content;white-space:nowrap}header button{min-height:36px;padding:0 10px;font-size:14px}nav{order:1;width:100%;gap:0;justify-content:space-between}nav a{padding:6px 9px;font-size:15px}nav a i{display:none}#status{order:2;flex:1 1 0;font-size:13px}header #fbBtn{order:3;min-height:30px;font-size:13px}nav.six a{padding:6px 4px;font-size:14.5px;letter-spacing:-.02em}}
+#fbN{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--sun);color:var(--bg);font-size:12px;line-height:18px;text-align:center}#fbN[hidden]{display:none}
 </style>
 <header><div class="wrap row">
   <h1>2027 목표실적</h1>
-  <nav aria-label="화면"><a href="#month">월간<i> 목표</i></a><a href="#week">주간<i> 목표·실행</i></a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
-  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="guideBtn" aria-haspopup="dialog">사용법</button><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
+  <nav aria-label="화면"><a href="#month">월간<i> 목표</i></a><a href="#week">주간<i> 목표·실행</i></a><a href="#stats">통계</a><a href="#template">표준계획</a><a href="#keywords">키워드·백업</a><a href="#admin" id="navAdmin" hidden>관리자<b id="fbN" hidden></b></a><a href="#setup" id="navSetup" hidden>연결 설정</a></nav>
+  <span class="row push" style="padding:0"><span class="muted" id="status" role="status"></span><button id="fbBtn" aria-haspopup="dialog">건의하기</button><button id="guideBtn" aria-haspopup="dialog">사용법</button><button id="login" hidden>구글로 로그인</button><button id="join" hidden>초대 코드 입력</button><button id="logout" hidden>로그아웃</button></span>
 </div></header>
 <main class="wrap">
 
@@ -64,7 +65,9 @@ main{padding-block:12px 24px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
 .chips{align-items:center;gap:6px 14px}.grp{display:inline-flex;gap:5px;align-items:center;flex:none}.grp small{font-size:13px;color:var(--sub);margin-right:1px}.grp+.grp,.grp+button{position:relative}.grp+.grp::before,.chips>.grp+button::before{content:'';position:absolute;left:-8px;top:6px;bottom:6px;width:1px;background:var(--line)}
 .chips button{min-height:28px;padding:0 11px;border:0;font-size:14px;flex:none}
-.caps{gap:6px}.caps button{font-weight:600;background:var(--soft)}
+.caps{gap:6px}.caps button{font-weight:700;background:var(--key);color:#101418;border-color:var(--key)}
+.chips>small,.cbar span{flex:none;white-space:nowrap}.cbar{display:flex;align-items:center;gap:6px;margin:8px 0}.cbar button{min-height:32px;padding:0 14px;font-weight:700;border:1px solid var(--line)}.cbar button[aria-pressed=true]{box-shadow:0 0 0 2px var(--focus)}.cbar small{margin-left:6px}
+@media(max-width:640px){.cbar{gap:5px}.cbar small{display:none}.cbar span{font-size:13px}.cbar button{flex:1;padding:0;min-height:36px;font-size:14px}}
 #shot{border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);max-width:min(980px,calc(100vw - 24px))}#shot::backdrop{background:#0008}
 #shot img{display:block;max-width:100%;max-height:66dvh;margin:10px auto;border:1px solid var(--line)}#shot .go{background:var(--key);color:#101418;border:0;font-weight:700}
 .focus{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin-top:2px}.focus span{display:inline-flex;gap:8px;align-items:center}
@@ -124,7 +127,8 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
     <button class="touch" id="rangeBtn" aria-pressed="false">범위 선택</button>
     <span class="row push"><button data-act="undo" title="방금 한 작업을 되돌립니다 (Ctrl+Z)">되돌리기</button><button data-act="redo" title="되돌린 작업을 다시 합니다 (Ctrl+Y)">다시</button></span></div>
   </div>
-  <div class="chips" id="wChips" aria-label="빠른 입력"></div>
+  <div class="cbar" role="group" aria-label="고른 칸의 단어 분류"><span class="muted">분류</span><button class="c-inv" data-cat="inv" aria-pressed="false">투자</button><button class="c-share" data-cat="share" aria-pressed="false">나눔</button><button class="c-work" data-cat="work" aria-pressed="false">업무</button><button class="c-health" data-cat="health" aria-pressed="false">건강</button><button class="c-rel" data-cat="rel" aria-pressed="false">관계</button><button class="c-etc" data-cat="etc" aria-pressed="false">기타</button><small class="muted">칸을 고르고 누르면 그 단어의 분류가 정해집니다.</small></div>
+  <div class="chips" id="wChips" aria-label="추천 단어"></div>
   <div class="gridwrap" id="gWeek"></div>
   <style>
   .sum{margin-top:14px}.sum>.row{gap:2px 14px}.sum h2{font-size:17px}
@@ -157,6 +161,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <div class="row tools" id="mTools"><h2>요일별 목표</h2><div class="seg" id="mMode"><button data-m="both">나란히</button><button data-m="p">목표</button><button data-m="a">실행</button></div>
     <p class="muted">하루 3칸, 중요한 것을 위로. 주간 화면 맨 위에 그대로 표시됩니다.</p>
     <span class="row push"><button data-act="undo">되돌리기</button><button data-act="redo">다시</button></span></div>
+  <div class="cbar" role="group" aria-label="고른 칸의 단어 분류"><span class="muted">분류</span><button class="c-inv" data-cat="inv" aria-pressed="false">투자</button><button class="c-share" data-cat="share" aria-pressed="false">나눔</button><button class="c-work" data-cat="work" aria-pressed="false">업무</button><button class="c-health" data-cat="health" aria-pressed="false">건강</button><button class="c-rel" data-cat="rel" aria-pressed="false">관계</button><button class="c-etc" data-cat="etc" aria-pressed="false">기타</button><small class="muted">칸을 고르고 누르면 그 단어의 분류가 정해집니다.</small></div>
   <div class="gridwrap" id="gMonth"></div>
   <div class="sum"><div class="row"><h2 id="mSumT"></h2><p class="muted" id="mSumP"></p></div><div class="bars6" id="mSum"></div></div>
 </section>
@@ -215,12 +220,27 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <p class="muted">칸에 키워드가 들어 있으면 색이 바뀌고 통계에 잡힙니다. 키워드가 여러 개면 칸에서 먼저 나오는 것을 따릅니다. 예) ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디. "일"처럼 따옴표로 감싼 키워드는 따로 떨어진 단어일 때만 맞습니다.</p>
   <div id="kwList" style="margin-top:14px"></div>
   <div class="row" style="margin-top:14px"><button id="kwReset">키워드 처음 상태로</button></div>
-  <div class="block" id="invBox" hidden><h2>스터디원 초대</h2><p class="muted">운영자 계정에만 보이는 칸입니다. 새 코드는 <b>보안 규칙을 게시해야</b> 적용되고, 이미 가입한 사람은 코드를 바꿔도 계속 쓸 수 있습니다.</p>
+  <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
+  <div class="block" id="news"><h2>업데이트 소식</h2><p class="muted" id="ver"></p><div id="newsList"></div></div>
+</section>
+
+<style>
+.ad h2+.muted{margin-top:2px}.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 26px;margin-top:12px}.kpi>div{border-top:2px solid var(--ink);padding-top:8px;font-size:14px;color:var(--sub)}.kpi b{display:block;color:var(--ink);font-size:24px;letter-spacing:-.02em;line-height:1.3}.kpi b small{font-size:15px;font-weight:500;color:var(--sub);letter-spacing:0}.kpi .track i{background:var(--s-health);border-radius:0 4px 4px 0}.kpi .hot .track i{background:var(--sun)}
+.us{margin-top:12px;border-top:1px solid var(--line)}.us>div{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:center}.us .hdr{font-size:13px;color:var(--sub);padding:6px 0}.us small{display:block;color:var(--sub);font-size:13px;overflow-wrap:anywhere}.us em{display:none;font-style:normal;color:var(--sub);font-size:13px}
+.fb{border-top:1px solid var(--line);padding:12px 0}.fb p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.fb>.row{margin-top:8px;font-size:14px}.fb .push{flex:none}.fb.ok p{color:var(--sub)}.fb button{min-height:30px}
+@media(max-width:640px){.kpi{grid-template-columns:1fr 1fr;gap:14px}.kpi b{font-size:20px}.kpi b small{display:block;font-size:13px}.us .hdr{display:none}.us>div{grid-template-columns:1fr 1fr 1fr}.us>div>:first-child{grid-column:1/-1}.us em{display:block}}
+#fbD{border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 32px))}#fbD::backdrop{background:#0008}#fbD textarea{width:100%;min-height:140px;margin:14px 0 6px;font-family:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink);resize:vertical}#fbD .go{background:var(--key);color:#101418;border:0;font-weight:700}
+</style>
+<section id="v-admin" class="ad" hidden>
+  <div class="row"><h2>관리자</h2><span class="muted" id="adAt"></span><button class="push" id="adRe">새로고침</button></div>
+  <p id="adMsg" role="status" hidden style="margin-top:10px;padding:12px 14px;border-radius:8px;background:var(--soft)"></p>
+  <div class="block"><h2>저장량과 사용량</h2><p class="muted">각 기기가 스스로 센 값을 더한 추정치입니다. Firebase가 센 정확한 수치는 <a id="adGo" target="_blank" rel="noopener" style="color:var(--focus)">Firebase 사용량 화면</a>에서 볼 수 있습니다.</p><div class="kpi" id="adKpi"></div></div>
+  <div class="block"><h2 id="adUT">사용 중인 계정</h2><div class="us" id="adU"></div></div>
+  <div class="block"><h2 id="adFT">건의사항</h2><div id="adF" style="margin-top:12px"></div></div>
+  <div class="block" id="invBox" hidden><h2>스터디원 초대</h2><p class="muted">새 코드는 <b>보안 규칙을 게시해야</b> 적용되고, 이미 가입한 사람은 코드를 바꿔도 계속 쓸 수 있습니다.</p>
     <p style="margin:10px 0;font-size:18px">초대 코드 <b id="invCode"></b></p>
     <div class="row"><button id="invNew"></button><button id="invRules">보안 규칙 복사</button><a id="invGo" target="_blank" rel="noopener" style="color:var(--focus);padding:4px 8px">Firebase 규칙 화면 열기</a><button id="invMsg">초대 문구 복사</button></div>
     <textarea id="invText" readonly hidden aria-label="복사할 내용" style="width:100%;min-height:150px;margin-top:10px;font:14px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink)"></textarea></div>
-  <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
-  <div class="block" id="news"><h2>업데이트 소식</h2><p class="muted" id="ver"></p><div id="newsList"></div></div>
 </section>
 
 <style>
@@ -244,8 +264,9 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 </section>
 </main>
 <dialog id="shot" aria-labelledby="shotT"><h2 id="shotT"></h2><p class="muted" id="shotP"></p><img id="shotImg" alt=""><div class="row"><button class="go" id="shotCopy">이미지 복사</button><button id="shotSave">이미지 저장</button><button class="push" id="shotClose">닫기</button></div></dialog>
+<dialog id="fbD" aria-labelledby="fbT"><form id="fbF"><h2 id="fbT">건의하기</h2><p class="muted" style="margin-top:6px">불편한 점이나 있었으면 하는 기능을 적어 주세요.</p><textarea id="fbX" maxlength="1000" required aria-label="건의 내용" placeholder="예) 표 글자를 조금 더 크게 보고 싶어요"></textarea><p class="muted" style="font-size:13px">이름과 이메일이 운영자에게 함께 전달됩니다.</p><p id="fbE" role="alert" style="color:var(--sun);font-size:15px"></p><div class="row" style="margin-top:12px"><button class="go" id="fbGo">보내기</button><button type="button" id="fbC">닫기</button></div></form></dialog>
 <style>#joinD{border:0;border-radius:14px;padding:22px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px))}#joinD::backdrop{background:#0008}#joinD p{margin-top:8px;font-size:15px}#joinD input{width:100%;margin-top:14px;font-size:20px;text-align:center;letter-spacing:.08em;min-height:46px}#joinD .go{background:var(--key);color:#101418;border:0;font-weight:700}</style>
-<dialog id="joinD" aria-labelledby="joinT"><form id="joinF"><h2 id="joinT">초대 코드를 입력하세요</h2><p>스터디에서 받은 코드를 처음 한 번만 입력하면 이 계정에 기록이 저장됩니다.</p><input type="text" id="joinC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-describedby="joinE" aria-label="초대 코드"><p id="joinE" role="alert" style="color:var(--sun)"></p><p class="muted">기록은 다른 스터디원에게 보이지 않습니다. 사이트 운영자는 관리 화면에서 기록을 볼 수 있습니다.</p><div class="row" style="margin-top:14px"><button class="go" id="joinGo">시작하기</button><button type="button" id="joinX">나중에</button></div></form></dialog>
+<dialog id="joinD" aria-labelledby="joinT"><form id="joinF"><h2 id="joinT">초대 코드를 입력하세요</h2><p>스터디에서 받은 코드를 처음 한 번만 입력하면 이 계정에 기록이 저장됩니다.</p><input type="text" id="joinC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" aria-describedby="joinE" aria-label="초대 코드"><p id="joinE" role="alert" style="color:var(--sun)"></p><p class="muted">기록은 다른 스터디원에게 보이지 않습니다. 운영자에게는 이름, 이메일, 마지막 사용일이 보이며, 관리 화면에서 기록도 볼 수 있습니다.</p><div class="row" style="margin-top:14px"><button class="go" id="joinGo">시작하기</button><button type="button" id="joinX">나중에</button></div></form></dialog>
 <style>
 #guide{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));height:min(760px,calc(100dvh - 32px));max-height:none}#guide[open]{display:flex;flex-direction:column}#guide::backdrop{background:#0008}
 #guide .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px 24px}#guide .tb{flex:none;padding:0 24px 12px;border-bottom:1px solid var(--line)}
@@ -269,6 +290,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 #guide .mk p{margin:0;max-width:none;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:12.5px;padding:4px 7px;border-radius:6px;background:var(--soft)}.mk p small{margin-left:auto;font-size:12px;font-weight:600}#guide .mk p.ok{background:var(--key);color:#101418}
 .mk .g7{grid-template-columns:repeat(7,1fr);padding:6px 8px}.mk .g7>span{text-align:center;font-weight:700}.mk .g7>i{height:21px;letter-spacing:-.03em}.mk .g7>i:not([class*=c-]){background:var(--soft)}
 .mk .tt{grid-template-columns:86px 1fr;gap:4px 8px;align-items:center}.mk .tt b{font-weight:500;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}.mk .tt>i{height:26px}.mk .tt>i:not([class*=c-]){background:var(--soft)}.mk .tt .now{outline:2px solid var(--focus);display:block!important}.mk .now i{width:100%;height:100%;display:grid;place-items:center;border-radius:4px}
+.mk .ct{gap:5px}.mk .ct>i{padding:6px 10px;font-weight:700}.mk .tt .nw2{position:relative;display:grid!important;place-items:center}.mk .nw2 i{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;border-radius:4px}
 .mk .lb{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-weight:700;font-size:13px}.mk .ar{text-align:center;font-size:18px;line-height:1;color:var(--sub)}
 .mk .im{border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:200px;margin:2px auto 0}.mk .im div{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:5px}.mk .im div i{height:14px}
 .mk .dvs{display:flex;align-items:end;justify-content:center;gap:14px}.mk .dv{background:var(--bg);border:3px solid var(--ink);border-radius:9px;padding:6px;display:grid;gap:3px}.mk .dv i{border-radius:3px}.mk .ph{width:48px;height:88px}.mk .tb2{width:78px;height:104px}.mk .pc2{width:124px;height:88px;border-radius:7px 7px 2px 2px;border-bottom-width:10px}
@@ -276,29 +298,30 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .mk .tap{position:absolute;right:-13px;bottom:-13px;width:20px;height:20px;border-radius:50%;background:var(--focus);opacity:.55}
 @keyframes gPop{from{opacity:0;transform:scale(.85)}}@keyframes gTap{0%{transform:scale(1.9);opacity:0}60%{transform:scale(1);opacity:.8}80%{transform:scale(.75)}}
 .sl.on .pop{animation:gPop .35s both}.sl.on .d1{animation-delay:.4s}.sl.on .d2{animation-delay:.65s}.sl.on .d3{animation-delay:.9s}.sl.on .d4{animation-delay:1.15s}.sl.on .d5{animation-delay:1.4s}.sl.on .tap{animation:gTap .6s .15s both}
-@media(max-width:600px){.sl{padding:0 14px}.pc{height:248px}.mk{transform:none}#guide .sl h3{font-size:19px;margin-top:16px}.sl>p{font-size:15px;min-height:6.4em}.ft{padding:8px 14px 14px}.ft>button{padding:0 10px;min-width:58px;font-size:15px}.dots button{width:16px}.dots button[aria-current]::before{width:14px}}
+@media(max-width:600px){.sl{padding:0 14px}.pc{height:248px}.mk{transform:none}#guide .sl h3{font-size:19px;margin-top:16px}.sl>p{font-size:15px;min-height:6.4em}.ft{padding:8px 14px 14px}.ft>button{padding:0 10px;min-width:58px;font-size:15px}.dots button{width:14px}.dots button::before{width:7px;height:7px}.dots button[aria-current]::before{width:13px}}
 @media(max-height:560px) and (min-width:601px){#guide.pic{width:min(720px,calc(100vw - 24px))}#guide .hd{padding:8px 12px 6px 20px}.sl{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:22px;text-align:left;padding:0 20px}.pc{grid-row:1/3;height:212px}.mk{transform:scale(.94)}#guide .sl h3{margin:0 0 6px;align-self:end}.sl>p{margin:0;font-size:15px}.ft{padding:8px 20px 10px}}
 </style>
 <dialog id="guide" class="pic" aria-labelledby="guideT"><div class="hd"><h2 id="guideT">사용법</h2><span class="row"><button id="gMode">버튼 설명</button><button id="guideX">닫기</button></span></div>
 <div id="gPics"><div class="trk" id="gTrk">
-<section class="sl on" aria-label="1/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="two2"><div class="cd "><h4>목표</h4><i class="c-work ">업무</i><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-health ">식사</i></div><div class="cd "><h4>실행</h4><i class="c-work pop d1">업무</i><i class="c-inv pop d2">임장</i><i class="c-rel pop d3">가족</i><i class="c-health pop d4">식사</i></div></div><div class="cd"><div class="br2"><span>투자</span><s><i style="width:100%;background:var(--s-inv);opacity:.28"></i><i style="width:50%;background:var(--s-inv)"></i></s><b>50%</b></div></div></div></div><h3>목표를 적고, 실행을 적고, 비교합니다</h3><p>하루를 계획하고, 저녁에 실제로 한 일을 적습니다. 달성률은 저절로 계산됩니다.</p></section>
-<section class="sl" aria-label="2/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="cd fo"><h4>1월 집중 목표 3가지</h4><p><b>1</b>임장보고서 완성<small>3/10회</small></p><p><b>2</b>독서 2권<small>1/2회</small></p><p class="ok pop d2"><b>3</b>칼럼 쓰기<small>✓ 달성</small></p></div><div class="cd g7"><span class="sun">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="sat">토</span><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-inv ">독서</i><i class="c-inv ">강의</i><i class="c-inv ">칼럼</i><i class="c-rel ">친구</i><i class="c-inv ">임장</i><i class="c-rel ">가족</i><i class="c-health ">휴식</i><i class=""></i><i class="c-share ">나눔</i><i class="c-health ">휴식</i><i class=""></i><i class="c-inv ">복기</i></div></div></div><h3>월간 화면에 이번 달 목표를 적습니다</h3><p>집중 목표 3가지와 날짜별 목표를 적습니다. 날짜별 목표는 주간 화면에도 함께 보입니다.</p></section>
-<section class="sl" aria-label="3/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><i class="c-inv ">임장</i><i class="c-inv hl">강의<em class="tap"></em></i><i class="c-health ">식사</i><i class="c-etc ">이동</i></div><div class="cd tt"><b>19:00~19:30</b><i class="c-health ">식사</i><b>19:30~20:00</b><i class="c-etc ">이동</i><b>20:00~20:30</b><i class="now"><i class="c-inv pop d3">강의</i></i><b>20:30~21:00</b><i class=""></i></div></div></div><h3>주간 화면에 시간 계획을 적습니다</h3><p>칸을 고르고 위쪽 단어를 누르면 바로 채워집니다. 직접 쓰려면 휴대폰과 태블릿에서는 칸을 두 번 누르세요.</p></section>
-<section class="sl" aria-label="4/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><u class="hl">표준계획 채우기</u><u class="">지난주 목표 가져오기</u></div><div class="cd g7"><span class="sun">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="sat">토</span><i class="c-health pop d1">수면</i><i class="c-health pop d1">수면</i><i class="c-health pop d2">수면</i><i class="c-health pop d2">수면</i><i class="c-health pop d3">수면</i><i class="c-health pop d3">수면</i><i class="c-health pop d4">수면</i><i class="c-inv pop d1">임장</i><i class="c-etc pop d2">이동</i><i class="c-etc pop d2">이동</i><i class="c-etc pop d3">이동</i><i class="c-etc pop d3">이동</i><i class="c-etc pop d4">이동</i><i class="c-inv pop d4">임장</i><i class="c-inv pop d2">임장</i><i class="c-work pop d2">업무</i><i class="c-work pop d3">업무</i><i class="c-work pop d3">업무</i><i class="c-work pop d4">업무</i><i class="c-work pop d4">업무</i><i class="c-inv pop d5">임장</i><i class="c-inv pop d2">임장</i><i class="c-inv pop d3">강의</i><i class="c-inv pop d3">강의</i><i class="c-inv pop d4">강의</i><i class="c-inv pop d4">강의</i><i class="c-inv pop d5">강의</i><i class="c-inv pop d5">임장</i></div></div></div><h3>반복되는 일과는 한 번에 채웁니다</h3><p>표준계획이나 지난주 목표를 불러옵니다. 이미 적은 칸은 바뀌지 않습니다.</p></section>
-<section class="sl" aria-label="5/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="lb"><span>목표</span><span>실행</span></div><div class="two2"><div class="cd "><h4>12/31 목</h4><i class="c-work ">업무</i><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-health ">운동</i></div><div class="cd "><h4>12/31 목 <u class="hl">목표대로<em class="tap"></em></u></h4><i class="c-work pop d2">업무</i><i class="c-inv pop d3">임장</i><i class="c-inv pop d4">강의</i><i class="c-health pop d5">운동</i></div></div></div></div><h3>계획대로 보냈다면 ‘목표대로’를 누릅니다</h3><p>그날의 목표가 실행 칸에 옮겨집니다. 다르게 보낸 시간만 고치면 됩니다. 컴퓨터에서는 실행 날짜에 마우스를 올리면 버튼이 나옵니다.</p></section>
-<section class="sl" aria-label="6/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><u class="">목표 복사</u><u class="hl">실적 복사</u></div><div class="ar">↓</div><div class="cd wr"><h4>목실감 글쓰기</h4><div class="im pop d2"><b>1주 실적</b><div><i class="c-health"></i><i class="c-health"></i><i class="c-health"></i><i class="c-etc"></i><i class="c-work"></i><i class="c-work"></i><i class="c-etc"></i><i class="c-work"></i><i class="c-work"></i><i class="c-work"></i><i class="c-inv"></i><i class="c-work"></i><i class="c-inv"></i><i class="c-inv"></i><i class="c-share"></i><i class="c-inv"></i><i class="c-inv"></i><i class="c-rel"></i><i class="c-inv"></i><i class="c-inv"></i></div></div></div></div></div><h3>목실감에는 표를 이미지로 붙여넣습니다</h3><p>‘목표 복사’나 ‘실적 복사’를 누른 뒤 글쓰기 창에 붙여넣으면 됩니다.</p></section>
-<section class="sl" aria-label="7/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="cd"><h4>이번 주 분류별 시간</h4><div class="br2"><span>투자</span><s><i style="width:100%;background:var(--s-inv);opacity:.28"></i><i style="width:72%;background:var(--s-inv)"></i></s><b>18시간</b></div><div class="br2"><span>업무</span><s><i style="width:92%;background:var(--s-work);opacity:.28"></i><i style="width:90%;background:var(--s-work)"></i></s><b>40시간</b></div><div class="br2"><span>건강</span><s><i style="width:64%;background:var(--s-health);opacity:.28"></i><i style="width:50%;background:var(--s-health)"></i></s><b>12시간</b></div><div class="br2"><span>관계</span><s><i style="width:24%;background:var(--s-rel);opacity:.28"></i><i style="width:30%;background:var(--s-rel)"></i></s><b>6시간</b></div><div class="br2"><span>나눔</span><s><i style="width:20%;background:var(--s-share);opacity:.28"></i><i style="width:12%;background:var(--s-share)"></i></s><b>2시간</b></div></div></div></div><h3>어디에 시간을 썼는지 통계로 봅니다</h3><p>옅은 막대가 목표, 진한 막대가 실행입니다. 키워드별 시간도 볼 수 있습니다.</p></section>
-<section class="sl" aria-label="8/8"><div class="pc" aria-hidden="true"><div class="mk"><div class="dvs"><div class="dv ph"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div><div class="dv tb2"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div><div class="dv pc2"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div></div><div class="pill pop d1">✓ 내 계정에 저장됨</div></div></div><h3>적으면 내 계정에 자동으로 저장됩니다</h3><p>같은 구글 계정으로 로그인하면 어느 기기에서나 이어서 씁니다. 다른 스터디원에게는 보이지 않으며, 사이트 운영자는 관리 화면에서 볼 수 있습니다.</p></section>
-</div><div class="ft"><button id="gPrev">이전</button><div class="dots" id="gDots"><button aria-label="1번째 설명" aria-current=true></button><button aria-label="2번째 설명"></button><button aria-label="3번째 설명"></button><button aria-label="4번째 설명"></button><button aria-label="5번째 설명"></button><button aria-label="6번째 설명"></button><button aria-label="7번째 설명"></button><button aria-label="8번째 설명"></button></div><button class="go" id="gNext">다음</button></div></div>
+<section class="sl on" aria-label="1/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="two2"><div class="cd "><h4>목표</h4><i class="c-work ">업무</i><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-health ">식사</i></div><div class="cd "><h4>실행</h4><i class="c-work pop d1">업무</i><i class="c-inv pop d2">임장</i><i class="c-rel pop d3">가족</i><i class="c-health pop d4">식사</i></div></div><div class="cd"><div class="br2"><span>투자</span><s><i style="width:100%;background:var(--s-inv);opacity:.28"></i><i style="width:50%;background:var(--s-inv)"></i></s><b>50%</b></div></div></div></div><h3>목표를 적고, 실행을 적고, 비교합니다</h3><p>하루를 계획하고, 저녁에 실제로 한 일을 적습니다. 달성률은 저절로 계산됩니다.</p></section>
+<section class="sl" aria-label="2/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="cd fo"><h4>1월 집중 목표 3가지</h4><p><b>1</b>임장보고서 완성<small>3/10회</small></p><p><b>2</b>독서 2권<small>1/2회</small></p><p class="ok pop d2"><b>3</b>칼럼 쓰기<small>✓ 달성</small></p></div><div class="cd g7"><span class="sun">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="sat">토</span><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-inv ">독서</i><i class="c-inv ">강의</i><i class="c-inv ">칼럼</i><i class="c-rel ">친구</i><i class="c-inv ">임장</i><i class="c-rel ">가족</i><i class="c-health ">휴식</i><i class=""></i><i class="c-share ">나눔</i><i class="c-health ">휴식</i><i class=""></i><i class="c-inv ">복기</i></div></div></div><h3>월간 화면에 이번 달 목표를 적습니다</h3><p>집중 목표 3가지와 날짜별 목표를 적습니다. 날짜별 목표는 주간 화면에도 함께 보입니다.</p></section>
+<section class="sl" aria-label="3/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><i class="c-inv ">임장</i><i class="c-inv hl">강의<em class="tap"></em></i><i class="c-health ">식사</i><i class="c-etc ">이동</i></div><div class="cd tt"><b>19:00~19:30</b><i class="c-health ">식사</i><b>19:30~20:00</b><i class="c-etc ">이동</i><b>20:00~20:30</b><i class="now"><i class="c-inv pop d3">강의</i></i><b>20:30~21:00</b><i class=""></i></div></div></div><h3>주간 화면에 시간 계획을 적습니다</h3><p>칸을 고르고 위쪽 단어를 누르면 바로 채워집니다. 직접 쓰려면 휴대폰과 태블릿에서는 칸을 두 번 누르세요.</p></section>
+<section class="sl" aria-label="4/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch ct"><i class="c-inv">투자</i><i class="c-share hl">나눔<em class="tap"></em></i><i class="c-work">업무</i><i class="c-health">건강</i><i class="c-rel">관계</i><i class="c-etc">기타</i></div><div class="cd tt"><b>19:00~19:30</b><i class="c-health">식사</i><b>19:30~20:00</b><i class="now nw2">재능기부<i class="c-share pop d3">재능기부</i></i><b>20:00~20:30</b><i class="nw2">재능기부<i class="c-share pop d5">재능기부</i></i><b>20:30~21:00</b><i class="c-inv">강의</i></div></div></div><h3>처음 쓰는 단어는 분류를 눌러 색을 정합니다</h3><p>단어를 적은 칸을 고르고 분류 버튼을 누르세요. 다음부터는 같은 단어가 자동으로 칠해집니다.</p></section>
+<section class="sl" aria-label="5/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><u class="hl">표준계획 채우기</u><u class="">지난주 목표 가져오기</u></div><div class="cd g7"><span class="sun">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="sat">토</span><i class="c-health pop d1">수면</i><i class="c-health pop d1">수면</i><i class="c-health pop d2">수면</i><i class="c-health pop d2">수면</i><i class="c-health pop d3">수면</i><i class="c-health pop d3">수면</i><i class="c-health pop d4">수면</i><i class="c-inv pop d1">임장</i><i class="c-etc pop d2">이동</i><i class="c-etc pop d2">이동</i><i class="c-etc pop d3">이동</i><i class="c-etc pop d3">이동</i><i class="c-etc pop d4">이동</i><i class="c-inv pop d4">임장</i><i class="c-inv pop d2">임장</i><i class="c-work pop d2">업무</i><i class="c-work pop d3">업무</i><i class="c-work pop d3">업무</i><i class="c-work pop d4">업무</i><i class="c-work pop d4">업무</i><i class="c-inv pop d5">임장</i><i class="c-inv pop d2">임장</i><i class="c-inv pop d3">강의</i><i class="c-inv pop d3">강의</i><i class="c-inv pop d4">강의</i><i class="c-inv pop d4">강의</i><i class="c-inv pop d5">강의</i><i class="c-inv pop d5">임장</i></div></div></div><h3>반복되는 일과는 한 번에 채웁니다</h3><p>표준계획이나 지난주 목표를 불러옵니다. 이미 적은 칸은 바뀌지 않습니다.</p></section>
+<section class="sl" aria-label="6/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="lb"><span>목표</span><span>실행</span></div><div class="two2"><div class="cd "><h4>12/31 목</h4><i class="c-work ">업무</i><i class="c-inv ">임장</i><i class="c-inv ">강의</i><i class="c-health ">운동</i></div><div class="cd "><h4>12/31 목 <u class="hl">목표대로<em class="tap"></em></u></h4><i class="c-work pop d2">업무</i><i class="c-inv pop d3">임장</i><i class="c-inv pop d4">강의</i><i class="c-health pop d5">운동</i></div></div></div></div><h3>계획대로 보냈다면 ‘목표대로’를 누릅니다</h3><p>그날의 목표가 실행 칸에 옮겨집니다. 다르게 보낸 시간만 고치면 됩니다. 컴퓨터에서는 실행 날짜에 마우스를 올리면 버튼이 나옵니다.</p></section>
+<section class="sl" aria-label="7/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="ch"><u class="">목표 복사</u><u class="hl">실적 복사</u></div><div class="ar">↓</div><div class="cd wr"><h4>목실감 글쓰기</h4><div class="im pop d2"><b>1주 실적</b><div><i class="c-health"></i><i class="c-health"></i><i class="c-health"></i><i class="c-etc"></i><i class="c-work"></i><i class="c-work"></i><i class="c-etc"></i><i class="c-work"></i><i class="c-work"></i><i class="c-work"></i><i class="c-inv"></i><i class="c-work"></i><i class="c-inv"></i><i class="c-inv"></i><i class="c-share"></i><i class="c-inv"></i><i class="c-inv"></i><i class="c-rel"></i><i class="c-inv"></i><i class="c-inv"></i></div></div></div></div></div><h3>목실감에는 표를 이미지로 붙여넣습니다</h3><p>‘목표 복사’나 ‘실적 복사’를 누른 뒤 글쓰기 창에 붙여넣으면 됩니다.</p></section>
+<section class="sl" aria-label="8/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="cd"><h4>이번 주 분류별 시간</h4><div class="br2"><span>투자</span><s><i style="width:100%;background:var(--s-inv);opacity:.28"></i><i style="width:72%;background:var(--s-inv)"></i></s><b>18시간</b></div><div class="br2"><span>업무</span><s><i style="width:92%;background:var(--s-work);opacity:.28"></i><i style="width:90%;background:var(--s-work)"></i></s><b>40시간</b></div><div class="br2"><span>건강</span><s><i style="width:64%;background:var(--s-health);opacity:.28"></i><i style="width:50%;background:var(--s-health)"></i></s><b>12시간</b></div><div class="br2"><span>관계</span><s><i style="width:24%;background:var(--s-rel);opacity:.28"></i><i style="width:30%;background:var(--s-rel)"></i></s><b>6시간</b></div><div class="br2"><span>나눔</span><s><i style="width:20%;background:var(--s-share);opacity:.28"></i><i style="width:12%;background:var(--s-share)"></i></s><b>2시간</b></div></div></div></div><h3>어디에 시간을 썼는지 통계로 봅니다</h3><p>옅은 막대가 목표, 진한 막대가 실행입니다. 키워드별 시간도 볼 수 있습니다.</p></section>
+<section class="sl" aria-label="9/9"><div class="pc" aria-hidden="true"><div class="mk"><div class="dvs"><div class="dv ph"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div><div class="dv tb2"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div><div class="dv pc2"><i class="c-work "></i><i class="c-inv "></i><i class="c-inv "></i><i class="c-health "></i></div></div><div class="pill pop d1">✓ 내 계정에 저장됨</div></div></div><h3>적으면 내 계정에 자동으로 저장됩니다</h3><p>같은 구글 계정으로 로그인하면 어느 기기에서나 이어서 씁니다. 기록은 다른 스터디원에게 보이지 않으며, 운영자는 관리 화면에서 볼 수 있습니다.</p></section>
+</div><div class="ft"><button id="gPrev">이전</button><div class="dots" id="gDots"><button aria-label="1번째 설명" aria-current=true></button><button aria-label="2번째 설명"></button><button aria-label="3번째 설명"></button><button aria-label="4번째 설명"></button><button aria-label="5번째 설명"></button><button aria-label="6번째 설명"></button><button aria-label="7번째 설명"></button><button aria-label="8번째 설명"></button><button aria-label="9번째 설명"></button></div><button class="go" id="gNext">다음</button></div></div>
 <div class="tb scroll"><div class="seg" id="guideTabs"><button data-g="start" aria-pressed="true">기본</button><button data-g="month" aria-pressed="false">월간 목표</button><button data-g="week" aria-pressed="false">주간 목표·실행</button><button data-g="stats" aria-pressed="false">통계</button><button data-g="set" aria-pressed="false">표준계획·키워드</button></div></div><div class="bd" id="guideB" tabindex="-1">
 <div id="g-start"><h3>칸에 입력하기</h3><dl><dt>컴퓨터</dt><dd>칸을 클릭하고 바로 입력한 뒤 Enter를 누릅니다. 여러 칸을 끌어서 고른 뒤 입력하면 한 번에 채워집니다.</dd><dt>태블릿·휴대폰</dt><dd>칸을 한 번 누르면 선택되고, 한 번 더 누르면 입력할 수 있습니다.</dd></dl>
 <h3>칸 색</h3><p>‘강의’, ‘업무’ 같은 키워드를 적으면 색이 자동으로 바뀌고 통계에 잡힙니다.</p><p class="cs"><span class="c-inv">투자/성장/스터디</span><span class="c-share">나눔</span><span class="c-work">업무</span><span class="c-health">건강</span><span class="c-rel">관계</span><span class="c-etc">기타</span></p>
 <h3>저장</h3><p>입력하면 자동으로 저장됩니다. 화면 위쪽에 ‘내 계정에 저장됨’이 보이면 저장이 끝난 것입니다. 다른 기기에서도 같은 구글 계정으로 로그인하면 이어서 쓸 수 있습니다.</p>
-<p>기록은 다른 스터디원에게 보이지 않습니다. 사이트 운영자는 관리 화면에서 볼 수 있습니다.</p></div>
+<p>기록은 다른 스터디원에게 보이지 않습니다. 운영자에게는 이름, 이메일, 마지막 사용일이 보이며, 관리 화면에서 기록도 볼 수 있습니다.</p><h3>건의하기</h3><p>불편한 점이나 바라는 기능이 있으면 위쪽 ‘건의하기’ 버튼으로 보내 주세요. 운영자만 볼 수 있습니다.</p></div>
 <div id="g-month" hidden><p>이번 달에 꼭 이룰 것과 날짜별 목표를 정하는 화면입니다.</p><dl><dt>집중 목표 3가지</dt><dd>목표, 기한, 목표 횟수를 적습니다. 주간 화면 위쪽에도 보입니다.</dd><dt><span class="k">−</span><span class="k">+</span></dt><dd>집중 목표를 실행한 횟수를 하나씩 빼거나 더합니다.</dd><dt><span class="k">달성</span></dt><dd>이룬 집중 목표에 표시합니다.</dd><dt>요일별 목표</dt><dd>하루에 3칸이며, 중요한 것을 위에 적습니다. 주간 화면 맨 위의 목표 1~3과 같은 칸이라 한쪽을 고치면 함께 바뀝니다.</dd></dl><h3>버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span></dt><dd>지난달과 다음 달로 옮깁니다. 가운데 목록에서 달을 바로 고를 수도 있습니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span></dt><dd>목표와 실행을 함께 보거나 하나만 봅니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 달의 표를 이미지로 복사합니다. 실적은 입력한 주까지만 담깁니다.</dd><dt>표 왼쪽의 주 번호</dt><dd>누르면 그 주의 주간 화면이 열립니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>아래 그래프</h3><p>적어 둔 요일별 목표 전체를 100%로 보고 분류별 비율을 보여 줍니다. 옅은 막대가 목표, 진한 막대가 실행입니다.</p></div>
-<div id="g-week" hidden><p>시간을 계획하고, 실제로 어떻게 보냈는지 적는 화면입니다. 표 맨 위 세 줄은 그날의 목표이고, 그 아래가 시간표입니다. 시간표는 30분 단위이며 새벽 2시부터 7시까지는 1시간 단위입니다.</p><h3>목표를 채울 때</h3><dl><dt><span class="k">표준계획 채우기</span></dt><dd>미리 만들어 둔 한 주 일과를 목표의 빈 칸에 넣습니다.</dd><dt><span class="k">지난주 목표 가져오기</span></dt><dd>지난주의 시간 계획을 목표의 빈 칸에 넣습니다.</dd><dt>빠른 입력 단어</dt><dd>칸을 고르고 표 위의 단어를 누르면 바로 입력됩니다. ‘지우기’를 누르면 칸이 비워집니다.</dd></dl><h3>실행을 채울 때</h3><dl><dt><span class="k">목표대로</span></dt><dd>그날의 목표를 실행의 빈 칸에 옮깁니다. 계획대로 보낸 날에 씁니다. 실행 표의 날짜 옆에 있고, 컴퓨터에서는 날짜에 마우스를 올리면 나타납니다.</dd><dt><span class="k">목표를 실행으로 복사</span></dt><dd>한 주의 목표를 실행의 빈 칸에 한 번에 옮깁니다. ‘하루’ 보기에서는 그날만 옮깁니다.</dd></dl><p>표준계획, 지난주 목표, 목표대로, 실행으로 복사는 모두 빈 칸만 채우므로 이미 적은 내용은 바뀌지 않습니다.</p><h3>그 밖의 버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span><span class="k">이번 주</span></dt><dd>다른 주로 옮기거나 이번 주로 돌아옵니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span><span class="k">하루</span></dt><dd>보는 방식을 바꿉니다. 휴대폰에서는 ‘하루’가 보기 편합니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 주의 표를 이미지로 복사합니다. 실적은 입력한 날까지만 담깁니다.</dd><dt><span class="k">캘린더 파일(.ics)</span></dt><dd>목표에 적은 투자·나눔·관계 일정을 캘린더 앱에 넣을 수 있는 파일로 저장합니다. 10분 전 알림이 함께 들어갑니다.</dd><dt><span class="k">+1</span></dt><dd>집중 목표를 실행한 횟수를 하나 더합니다. 월간 목표에서 목표 횟수를 적으면 나타납니다.</dd><dt><span class="k">범위 선택</span></dt><dd>태블릿과 휴대폰에만 보입니다. 첫 칸을 누르고 이 버튼을 켠 뒤 마지막 칸을 누르면 그 사이가 모두 선택됩니다. 이어서 빠른 입력 단어를 누르면 한 번에 채워집니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>키보드 단축키</h3><dl><dt>방향키</dt><dd>칸 이동. Shift와 함께 누르면 여러 칸 선택</dd><dt>Enter, F2</dt><dd>적힌 내용 고치기</dd><dt>Delete</dt><dd>지우기</dd><dt>Ctrl+C, X, V</dt><dd>복사, 잘라내기, 붙여넣기. 엑셀이나 구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</dd><dt>Ctrl+Z, Y</dt><dd>되돌리기, 다시</dd><dt>Ctrl+D</dt><dd>고른 칸의 첫 줄을 아래로 채우기</dd></dl><p>선택한 칸 모서리의 점을 끌어도 같은 내용이 채워집니다.</p></div>
+<div id="g-week" hidden><p>시간을 계획하고, 실제로 어떻게 보냈는지 적는 화면입니다. 표 맨 위 세 줄은 그날의 목표이고, 그 아래가 시간표입니다. 시간표는 30분 단위이며 새벽 2시부터 7시까지는 1시간 단위입니다.</p><h3>목표를 채울 때</h3><dl><dt><span class="k">표준계획 채우기</span></dt><dd>미리 만들어 둔 한 주 일과를 목표의 빈 칸에 넣습니다.</dd><dt><span class="k">지난주 목표 가져오기</span></dt><dd>지난주의 시간 계획을 목표의 빈 칸에 넣습니다.</dd><dt>분류 버튼</dt><dd>표 위의 투자, 나눔, 업무 같은 버튼입니다. 단어를 적은 칸을 고르고 누르면 그 단어가 그 분류로 정해지고, 다음부터 자동으로 색이 칠해집니다. 잘못 눌렀으면 되돌리기를 누르거나 ‘키워드·백업’ 화면에서 고칩니다.</dd><dt>추천 단어</dt><dd>칸을 고르고 표 위의 단어를 누르면 바로 입력됩니다. ‘지우기’를 누르면 칸이 비워집니다.</dd></dl><h3>실행을 채울 때</h3><dl><dt><span class="k">목표대로</span></dt><dd>그날의 목표를 실행의 빈 칸에 옮깁니다. 계획대로 보낸 날에 씁니다. 실행 표의 날짜 옆에 있고, 컴퓨터에서는 날짜에 마우스를 올리면 나타납니다.</dd><dt><span class="k">목표를 실행으로 복사</span></dt><dd>한 주의 목표를 실행의 빈 칸에 한 번에 옮깁니다. ‘하루’ 보기에서는 그날만 옮깁니다.</dd></dl><p>표준계획, 지난주 목표, 목표대로, 실행으로 복사는 모두 빈 칸만 채우므로 이미 적은 내용은 바뀌지 않습니다.</p><h3>그 밖의 버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span><span class="k">이번 주</span></dt><dd>다른 주로 옮기거나 이번 주로 돌아옵니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span><span class="k">하루</span></dt><dd>보는 방식을 바꿉니다. 휴대폰에서는 ‘하루’가 보기 편합니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 주의 표를 이미지로 복사합니다. 실적은 입력한 날까지만 담깁니다.</dd><dt><span class="k">캘린더 파일(.ics)</span></dt><dd>목표에 적은 투자·나눔·관계 일정을 캘린더 앱에 넣을 수 있는 파일로 저장합니다. 10분 전 알림이 함께 들어갑니다.</dd><dt><span class="k">+1</span></dt><dd>집중 목표를 실행한 횟수를 하나 더합니다. 월간 목표에서 목표 횟수를 적으면 나타납니다.</dd><dt><span class="k">범위 선택</span></dt><dd>태블릿과 휴대폰에만 보입니다. 첫 칸을 누르고 이 버튼을 켠 뒤 마지막 칸을 누르면 그 사이가 모두 선택됩니다. 이어서 추천 단어를 누르면 한 번에 채워집니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>키보드 단축키</h3><dl><dt>방향키</dt><dd>칸 이동. Shift와 함께 누르면 여러 칸 선택</dd><dt>Enter, F2</dt><dd>적힌 내용 고치기</dd><dt>Delete</dt><dd>지우기</dd><dt>Ctrl+C, X, V</dt><dd>복사, 잘라내기, 붙여넣기. 엑셀이나 구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</dd><dt>Ctrl+Z, Y</dt><dd>되돌리기, 다시</dd><dt>Ctrl+D</dt><dd>고른 칸의 첫 줄을 아래로 채우기</dd></dl><p>선택한 칸 모서리의 점을 끌어도 같은 내용이 채워집니다.</p></div>
 <div id="g-stats" hidden><p>실행 칸에 적은 내용을 분류별 시간으로 모아 보여 줍니다.</p><dl><dt>위쪽 그래프</dt><dd>1년 동안의 주별 실행 시간입니다. 막대를 누르면 그 주의 결과가 아래에 나옵니다.</dd><dt><span class="k">전체</span><span class="k">나눔</span><span class="k">업무</span></dt><dd>분류를 고르면 그 분류의 시간만 그래프로 봅니다.</dd><dt>분류별 목표와 실행</dt><dd>고른 주에 계획한 시간과 실제로 쓴 시간을 비교합니다.</dd><dt>키워드별 실행 시간</dt><dd>임장, 강의처럼 적은 키워드마다 몇 시간을 썼는지 보여 줍니다.</dd><dt>색이 정해지지 않은 실행</dt><dd>분류되지 않은 말이 있을 때만 보입니다. 분류를 고르면 키워드로 등록되고 통계에 바로 반영됩니다.</dd><dt><span class="k">이 주 입력하러 가기</span></dt><dd>고른 주의 주간 화면을 엽니다.</dd><dt><span class="k">CSV로 저장</span></dt><dd>주별 시간표를 엑셀에서 열 수 있는 파일로 저장합니다.</dd></dl></div>
-<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl><h3>업데이트 소식</h3><p>사이트가 바뀔 때마다 버전과 바뀐 내용을 ‘키워드·백업’ 화면 맨 아래에 적어 둡니다.</p></div>
+<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>표 위의 분류 버튼으로 정한 단어도 여기에 모입니다. 직접 추가하려면 분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl><h3>업데이트 소식</h3><p>사이트가 바뀔 때마다 버전과 바뀐 내용을 ‘키워드·백업’ 화면 맨 아래에 적어 둡니다.</p></div>
 </div></dialog>
 <div id="tip" hidden></div>
 <style>#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;background:var(--bar);color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 32px);font-size:15px;min-height:52px;padding-right:18px}#toast button{flex:none;color:#101418;background:var(--key);border:0}</style>
@@ -309,7 +332,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.112532';/*VER*/
+const VER='20261231.153413';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -365,11 +388,11 @@ addEventListener('pagehide',writeLocal);
 /* ---------- 내 Firebase에 저장 (Google 로그인 + Firestore) ---------- */
 /* cloud: none 설정 전 · wait 연결 중 · out 로그아웃 · join 초대 코드 필요 · on 연결됨 · err 막힘 */
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
-let F=null,auth=null,col=null,ready=false,cloud=FB?'wait':'none',fT,busy=new Set,unsub=null,me=null,why='',owner=false,asked=false;
+let F=null,auth=null,col=null,ready=false,cloud=FB?'wait':'none',fT,busy=new Set,unsub=null,me=null,why='',owner=false,role=false,asked=false;
 const setStatus=t=>$('#status').textContent=t;
 function showStatus(){const n=Object.keys(S.dirty).length,local=canLS?'이 브라우저에만 저장됨':'저장할 수 없음, 백업 파일을 받아 두세요';
   setStatus(cloud=='on'?(n?(navigator.onLine?'저장 중…':'오프라인, 연결되면 저장합니다'):'내 계정에 저장됨'):cloud=='wait'?'연결 중…':cloud=='err'?why+' ('+local+')':cloud=='out'?'로그인 전, '+local:cloud=='join'?'초대 코드 필요, '+local:'연결 설정 전, '+local);
-  $('#login').hidden=cloud!='out';$('#join').hidden=cloud!='join';$('#invBox').hidden=!(cloud=='on'&&owner);$('#logout').hidden=!me;$('#navSetup').hidden=!!FB;
+  $('#login').hidden=cloud!='out';$('#join').hidden=cloud!='join';$('#invBox').hidden=$('#navAdmin').hidden=!(cloud=='on'&&owner);$('nav').classList.toggle('six',cloud=='on'&&owner);$('#logout').hidden=!me;$('#navSetup').hidden=!!FB;
   $('#where').textContent=me&&cloud=='on'?`입력한 내용은 ${me.email} 계정에 저장되어, 이 계정으로 로그인한 모든 기기에서 이어집니다.`:'입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 로그인하면 이 내용이 내 계정으로 함께 올라갑니다.'}
 function queue(ms=900){showStatus();if(cloud!='on')return;clearTimeout(fT);fT=setTimeout(flush,ms)}
 /* 바뀐 칸만 합쳐 쓰기 때문에 다른 기기에서 고친 칸을 덮어쓰지 않습니다 */
@@ -377,7 +400,7 @@ async function flush(){
   if(!ready||!col)return;const to=col;
   await Promise.all(Object.keys(S.dirty).map(async d=>{
     if(busy.has(d))return;busy.add(d);const sent={...S.dirty[d]},v={};for(const k in sent)v[k]=sent[k]===null?F.deleteField():sent[k];
-    try{await F.setDoc(F.doc(to,d),{v},{merge:true});const cur=S.dirty[d]||{};for(const k in sent)if(cur[k]===sent[k])delete cur[k];if(!Object.keys(cur).length)delete S.dirty[d]}
+    try{await F.setDoc(F.doc(to,d),{v},{merge:true});use(1,1,0);const cur=S.dirty[d]||{};for(const k in sent)if(cur[k]===sent[k])delete cur[k];if(!Object.keys(cur).length)delete S.dirty[d]}
     catch(e){if(['unavailable','resource-exhausted','deadline-exceeded','aborted'].includes(e?.code))queue(8000);else fail(e)}
     finally{busy.delete(d)}}));
   saveLocal();showStatus();if(cloud=='on'&&Object.keys(S.dirty).length)queue()}
@@ -394,7 +417,7 @@ $('#joinF').onsubmit=async e=>{e.preventDefault();const c=norm($('#joinC').value
   catch(x){$('#joinE').textContent=(x?.code||'').includes('permission-denied')?'코드가 맞지 않습니다. 운영자에게 받은 코드를 다시 확인해 주세요.':'연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
   finally{b.disabled=false}};
 /* 가입 문서 없이 쓸 수 있는 계정은 규칙에 이메일이 적힌 운영자뿐입니다 */
-async function whoAmI(u){let o=true;try{o=!(await F.getDoc(F.doc(F.getFirestore(),'members',u.uid))).exists()}catch(e){o=(e?.code||'').includes('permission-denied')}if(me?.uid==u.uid){owner=o;showStatus();renderInvite()}}
+async function whoAmI(u){let o=true;try{o=!(await F.getDoc(F.doc(F.getFirestore(),'members',u.uid))).exists()}catch(e){o=(e?.code||'').includes('permission-denied')}if(me?.uid==u.uid){owner=o;role=true;showStatus();renderInvite();if(o)loadAdmin();else if(V.tab=='admin')location.hash='week'}}
 const invRules=(m,c)=>`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -407,8 +430,12 @@ service cloud.firestore {
     function isMember() {
       return isOwner() || exists(/databases/$(database)/documents/members/$(request.auth.uid));
     }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
     match /members/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow read: if isOwner();
+      allow get: if isMe(uid);
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['code', 'at'])
         && request.resource.data.at == request.time
@@ -416,6 +443,28 @@ service cloud.firestore {
     }
     match /users/{uid}/goal2027/{doc} {
       allow read, write: if signedIn() && request.auth.uid == uid && isMember();
+    }
+    match /profiles/{uid} {
+      allow read: if isOwner();
+      allow create, update: if isMe(uid) && isMember()
+        && request.resource.data.keys().hasOnly(['name', 'email', 'last', 'ver', 'docs', 'bytes', 'u', 'm'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.last == request.time;
+    }
+    match /feedback/{id} {
+      allow read, delete: if isOwner();
+      allow create: if signedIn() && isMember()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'text', 'where', 'at', 'done'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.where is string && request.resource.data.where.size() <= 100
+        && request.resource.data.at == request.time
+        && request.resource.data.done == false;
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']);
     }
   }
 }`;
@@ -429,18 +478,34 @@ $('#invMsg').onclick=()=>copyText(`[2027 목표실적 사이트 초대]
 ${location.origin+location.pathname}
 2. '구글로 로그인'을 누릅니다.
 3. 초대 코드 ${pretty(invCode())} 를 입력합니다.
-※ 기록은 다른 스터디원에게 보이지 않습니다. 운영자는 관리 화면에서 볼 수 있습니다.`,'초대 문구를 복사했습니다. 규칙을 게시한 뒤에 보내 주세요.');
+※ 기록은 다른 스터디원에게 보이지 않습니다. 운영자에게는 이름, 이메일, 마지막 사용일이 보이며, 관리 화면에서 기록도 볼 수 있습니다.`,'초대 문구를 복사했습니다. 규칙을 게시한 뒤에 보내 주세요.');
+/* ---------- 사용 현황: 각 기기가 읽기·쓰기·전송량을 세어 profiles/{uid}에 더하고, 운영자 화면이 모아서 보여 줍니다. 기록 내용은 올리지 않습니다 ---------- */
+/* 무료 한도의 하루는 미국 태평양 시간 자정에 바뀝니다 */
+const pday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}).replace(/-/g,''),enc=new TextEncoder,blen=t=>enc.encode(String(t)).length+1;
+const size=o=>{let n=80;for(const k in o)n+=blen(k)+blen(o[k]);return n};
+const UK='goal2027-use';let U1={r:0,w:0,b:0},repT=0,noRep=false;
+const use=(r,w,b)=>{U1.r+=r;U1.w+=w;U1.b+=b};
+async function report(){if(noRep||cloud!='on'||!me||Date.now()-repT<600000)return;repT=Date.now();
+  try{const j=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK);if(j?.uid==me.uid)use(j.r,j.w,j.b)}catch{}
+  use(1,1,0);const x=U1,d=pday(),inc=F.increment,ds=Object.values(S.docs);U1={r:0,w:0,b:0};
+  try{await F.setDoc(F.doc(F.getFirestore(),'profiles',me.uid),{name:(me.displayName||'').slice(0,100),email:me.email,last:F.serverTimestamp(),ver:NEWS.length,docs:ds.length,bytes:ds.reduce((n,o)=>n+size(o),0),u:{[d]:{r:inc(x.r),w:inc(x.w)}},m:{[d.slice(0,6)]:{b:inc(Math.round(x.b))}}},{merge:true})}
+  catch(e){use(x.r,x.w,x.b);if((e?.code||'').includes('permission-denied'))noRep=true}}
+setInterval(()=>{if(!document.hidden&&U1.w+U1.r>1)report()},900000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&U1.w)report()});
+addEventListener('pagehide',()=>{if(me&&U1.r+U1.w)try{localStorage.setItem(UK,JSON.stringify({uid:me.uid,...U1}))}catch{}});
+
 function listen(user){
   claim(user.uid);me=user;cloud='wait';ready=false;col=F.collection(F.getFirestore(),'users',user.uid,'goal2027');showStatus();
   const slow=setTimeout(()=>{if(cloud=='wait')setStatus(navigator.onLine?'응답이 늦습니다. Firestore 데이터베이스를 만들었는지 확인하세요.':'오프라인, 이 브라우저에 저장됨')},10000);
   unsub=F.onSnapshot(col,{includeMetadataChanges:true},s=>{
     if(s.metadata.fromCache&&!ready)return;clearTimeout(slow);
+    {const ch=s.docChanges();use(ch.length,0,ch.reduce((n,c)=>n+size(c.doc.data().v||{}),0)*1.3)}
     const next={};for(const d of s.docs)next[d.id]={...(d.data().v||{})};
     for(const d in S.dirty)for(const k in S.dirty[d]){const v=S.dirty[d][k];next[d]??={};if(v===null)delete next[d][k];else next[d][k]=v}
     const srt=o=>JSON.stringify(Object.keys(o).filter(d=>Object.keys(o[d]).length).sort().map(d=>[d,Object.entries(o[d]).sort((a,b)=>a[0]<b[0]?-1:1)])),same=srt(next)==srt(S.docs);
     const first=!ready;S.docs=next;ready=true;cloud='on';
     if(!same){S.ver++;memo=new Map;saveLocal();refresh()}
-    if(first)whoAmI(user);
+    if(first){whoAmI(user);setTimeout(report,3000)}
     if(first&&Object.keys(S.dirty).length)queue();else showStatus();
   },e=>{clearTimeout(slow);fail(e)})}
 async function connect(){
@@ -448,7 +513,7 @@ async function connect(){
   try{const[a,b,c]=await Promise.all(['app','auth','firestore'].map(x=>import(SDK+x+'.js')));F={...a,...b,...c}}
   catch{cloud='err';why=navigator.onLine?'Firebase를 불러오지 못했습니다':'오프라인';return showStatus()}
   try{F.initializeApp(FB);auth=F.getAuth();
-    F.onAuthStateChanged(auth,u=>{unsub?.();unsub=null;if(u)return listen(u);me=null;col=null;ready=false;owner=false;asked=false;cloud='out';if($('#joinD').open)$('#joinD').close();showStatus()})}
+    F.onAuthStateChanged(auth,u=>{unsub?.();unsub=null;if(u)return listen(u);me=null;col=null;ready=false;owner=role=false;asked=false;noRep=false;AD=null;cloud='out';if(V.tab=='admin')location.hash='week';if($('#joinD').open)$('#joinD').close();showStatus()})}
   catch{cloud='err';why='Firebase 설정값이 올바르지 않습니다';showStatus()}}
 addEventListener('online',()=>queue());addEventListener('offline',showStatus);
 $('#login').onclick=async()=>{
@@ -518,7 +583,8 @@ const inSel=(r,c)=>{const[a,b,d,e]=box();return r>=a&&r<=d&&c>=b&&c<=e},multi=()
 function drawSel(scroll){if(!G)return;for(const x of G.el.querySelectorAll('.sel,.act'))x.classList.remove('sel','act');
   const[a,b,d,e]=box();if(multi())for(let r=a;r<=d;r++)for(let c=b;c<=e;c++)td(r,c)?.classList.add('sel');
   const x=td(sel.r,sel.c);x?.classList.add('act');if(x&&ed.parentNode!=x){const had=document.activeElement==ed;x.append(ed);if(had)grab()}td(d,e)?.append(fh);
-  if(scroll)reveal(td(sel.r2,sel.c2))}
+  if(scroll)reveal(td(sel.r2,sel.c2));markCat()}
+function markCat(){const c=classify(val(sel.r,sel.c))?.cat;for(const b of $$('section:not([hidden]) .cbar button'))b.setAttribute('aria-pressed',b.dataset.cat==c)}
 function reveal(x){if(!x||x.closest('thead'))return;const w=G.el,a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0),left=a.left+(w.querySelector('.tm')?.offsetWidth||0);
   if(b.top<top)w.scrollTop-=top-b.top;else if(b.bottom>a.bottom-14)w.scrollTop+=b.bottom-a.bottom+14;
   if(b.left<left)w.scrollLeft-=left-b.left;else if(b.right>a.right-14)w.scrollLeft+=b.right-a.right+14}
@@ -526,7 +592,8 @@ const grab=()=>ed.focus({preventScroll:true});
 /* 키보드로 옮길 때: 표를 화면 안에 들이고, 고른 칸이 가운데 오도록 스크롤 */
 function middle(x){if(!x)return;const w=G.el,o=w.getBoundingClientRect();if(o.top<0||o.bottom>innerHeight)scrollBy(0,o.top<0||o.height>innerHeight-16?o.top-8:o.bottom-innerHeight+8);
   reveal(x);if(x.closest('thead'))return;const a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0);w.scrollTop+=(b.top+b.bottom)/2-(top+a.bottom)/2}
-function pick(r,c,ext,mid){if(!ext){sel.r=r;sel.c=c}sel.r2=r;sel.c2=c;drawSel(!mid);if(mid)middle(td(sel.r2,sel.c2))}
+let lastW='';
+function pick(r,c,ext,mid){lastW='';if(!ext){sel.r=r;sel.c=c}sel.r2=r;sel.c2=c;drawSel(!mid);if(mid)middle(td(sel.r2,sel.c2))}
 function startEdit(v){editing=true;ed.classList.add('on');if(v!=null)ed.value=v;grab()}
 function commit(){if(!editing)return;editing=false;const v=ed.value.trim();ed.value='';ed.classList.remove('on');fillSel(v)}
 function cancel(){editing=false;ed.value='';ed.classList.remove('on');paint();drawSel()}
@@ -539,7 +606,7 @@ ed.addEventListener('keydown',e=>{
   if(e.isComposing||e.keyCode==229){if(e.code=='Enter'||e.code=='Tab')imeKey=e.code;return}imeKey='';const m=e.ctrlKey||e.metaKey,k=e.key;
   const go=(dr,dc,ext)=>{e.preventDefault();const br=ext?sel.r2:sel.r,bc=ext?sel.c2:sel.c;pick(Math.max(0,Math.min(G.rows-1,br+dr)),Math.max(0,Math.min(G.cols-1,bc+dc)),ext,true)};
   ed.style.background='';
-  if(k=='Enter'){if(!editing){e.preventDefault();return startEdit(val(sel.r,sel.c))}const mu=multi();commit();return mu?e.preventDefault():go(e.shiftKey?-1:1,0)}
+  if(k=='Enter'){if(!editing){e.preventDefault();return startEdit(val(sel.r,sel.c))}const mu=multi(),w=ed.value.trim();commit();if(mu)return e.preventDefault();go(e.shiftKey?-1:1,0);lastW=w;return}
   if(k=='Tab'){commit();return go(0,e.shiftKey?-1:1)}
   if(k=='Escape'){e.preventDefault();return editing?cancel():pick(sel.r,sel.c)}
   if(editing)return;
@@ -615,8 +682,8 @@ const QUICK={inv:['투자',4,['임장','강의','독서','운동']],share:['나�
 function chips(){const from=key(add(new Date,-28)),to=key(add(new Date,14)),use={};
   for(const d in S.docs)if(d[0]=='w'&&d.slice(1)>=from&&d.slice(1)<=to)for(const k in S.docs[d])(use[S.docs[d][k]]??=new Set).add(k.slice(0,9));
   const by={};for(const t of Object.keys(use).sort((a,b)=>use[b].size-use[a].size))if(t.length<9&&!t.includes('/')){const c=classify(t);if(c&&c.cat!='none')(by[c.cat]??=[]).push(t)}
-  $('#wChips').innerHTML=CATS.map(({id,name})=>{const[l,n,base]=QUICK[id],own=(by[id]||[]).slice(0,n),L=[...own,...base.filter(t=>!own.includes(t)&&classify(t).cat==id).slice(0,Math.max(0,base.length-own.length))];
-    return L.length?`<span class="grp" role="group" aria-label="${name}"><small>${l}</small>${L.map(t=>`<button class="c-${id}" data-chip="${esc(t)}">${esc(t)}</button>`).join('')}</span>`:''}).join('')+'<button data-chip="" style="border:1px solid var(--line)">지우기</button>'}
+  $('#wChips').innerHTML='<small class="muted">추천</small>'+CATS.map(({id,name})=>{const[,n,base]=QUICK[id],own=(by[id]||[]).slice(0,n),L=[...own,...base.filter(t=>!own.includes(t)&&classify(t).cat==id).slice(0,Math.max(0,base.length-own.length))];
+    return L.length?`<span class="grp" role="group" aria-label="${name}">${L.map(t=>`<button class="c-${id}" data-chip="${esc(t)}">${esc(t)}</button>`).join('')}</span>`:''}).join('')+'<button data-chip="" style="border:1px solid var(--line)">지우기</button>'}
 function weekSummary(){const a=agg(V.w),b=V.w?agg(V.w-1):null;
   $('#kInv').innerHTML=hrs(a.a.inv)+'<small>시간</small>';$('#kSub').textContent=`목표 ${hrs(a.p.inv)}시간 · 달성률 ${pct(a.a.inv,a.p.inv)}`+(b?` · 지난주 ${hrs(b.a.inv)}시간`:'');
   $('#wCats').innerHTML=CATS.map(c=>`<div class="cat"><span><i class="sw" style="background:var(--c-${c.id})"></i> ${c.name}</span><br><b>${hrs(a.a[c.id])}</b> / ${hrs(a.p[c.id])}시간<div class="track"><i style="width:${Math.min(100,a.p[c.id]?a.a[c.id]/a.p[c.id]*100:0)}%;background:var(--s-${c.id})"></i></div></div>`).join('');
@@ -749,10 +816,58 @@ $('#guideTabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;fo
 
 /* ---------- 키워드 ---------- */
 function renderKw(){renderInvite();const f=document.activeElement?.id;$('#kwList').innerHTML=CATS.map(c=>`<div class="kwrow"><h3><i class="sw" style="background:var(--s-${c.id})"></i>${c.name}</h3><div class="tags">${kws(c.id).map(k=>`<span class="c-${c.id}">${esc(k)}<button data-del="${esc(k)}" data-c="${c.id}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwNew-${c.id}" placeholder="키워드 추가" aria-label="${c.name} 키워드 추가"></div></div>`).join('');if(f?.startsWith('kwNew'))$('#'+f)?.focus()}
-const addKw=(c,k)=>{k=k.replace(/\|/g,'').trim();if(!k)return;S.apply([...PRI.filter(x=>x!=c&&kws(x).includes(k)).map(x=>['cfg','kw_'+x,kws(x).filter(y=>y!=k).join('|')]),['cfg','kw_'+c,[...new Set([...kws(c),k])].join('|')]])};
+/* 한 글자 단어는 "산"처럼 따옴표로 감싸 ‘생산’ 같은 말에 걸리지 않게 합니다. 다른 분류에 있던 같은 단어는 빼고 옮깁니다 */
+/* 받침에 맞는 조사: 받침 있음, 없음 */
+const josa=(t,a,b)=>{const c=t.charCodeAt(t.length-1)-44032,j=c>=0&&c<11172?c%28:0;return j&&!(a=='으로'&&j==8)?a:b};
+const bare=k=>k.replace(/^"(.*)"$/,'$1').replace(/\s/g,'');
+const kwCh=(c,k)=>{const q=bare(k);return[...PRI.filter(x=>x!=c&&kws(x).some(y=>bare(y)==q)).map(x=>['cfg','kw_'+x,kws(x).filter(y=>bare(y)!=q).join('|')]),['cfg','kw_'+c,[...new Set([...kws(c).filter(y=>bare(y)!=q),k])].join('|')]]};
+const addKw=(c,k)=>{k=k.replace(/\|/g,'').trim();if(k)S.apply(kwCh(c,k))};
+/* 분류 버튼: 고른 칸의 단어를 그 분류의 키워드로 등록. ‘세미나/독서’처럼 여러 개면 앞 단어를, 앞 단어가 이미 다른 분류에 있으면 칸 전체를 등록합니다 */
+function setCat(c){commit();const[a,b,d,e]=box(),T=new Set;for(let r=a;r<=d;r++)for(let x=b;x<=e;x++){const v=val(r,x);if(v)T.add(v)}if(!T.size&&lastW)T.add(lastW);
+  if(!T.size)return toast('단어를 적은 칸을 먼저 고르고 분류를 눌러 주세요.');
+  const todo=[...T].filter(t=>classify(t).cat!=c);if(!todo.length)return toast(`‘${[...T][0]}’${josa([...T][0],'은','는')} 이미 ${NAME[c]}${josa(NAME[c],'으로','로')} 분류되어 있습니다.`);
+  const W=[...new Set(todo.map(t=>{const h=t.split(/[\/,·&+]/)[0].trim(),w=(h&&h!=t&&classify(h).cat=='none'?h:t).replace(/[|"]/g,'').trim();return w.length==1?`"${w}"`:w}).filter(Boolean))];
+  /* 여러 단어를 한 번에: 되돌리기도 한 번에 되게 한 묶음으로 저장 */
+  const st={};for(const id of PRI)st[id]=kws(id);for(const w of W){const q=bare(w);for(const id of PRI)st[id]=st[id].filter(y=>bare(y)!=q);st[c].push(w)}
+  S.apply(PRI.filter(id=>st[id].join('|')!=kws(id).join('|')).map(id=>['cfg','kw_'+id,st[id].join('|')]));
+  {const w=W[0].replace(/"/g,'');toast(`‘${w}’${W.length>1?` 외 ${W.length-1}개를`:josa(w,'을','를')} ${NAME[c]}${josa(NAME[c],'으로','로')} 분류했습니다. 다음부터 자동으로 칠해집니다.`,true)}}
 $('#kwList').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.id.startsWith('kwNew-')){const v=e.target.value;e.target.value='';addKw(e.target.id.slice(6),v)}});
 $('#kwList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){S.apply([['cfg','kw_'+b.dataset.c,kws(b.dataset.c).filter(k=>k!=b.dataset.del).join('|')]]);toast(`‘${b.dataset.del}’ 키워드를 뺐습니다.`,true)}});
 $('#kwReset').onclick=()=>{S.apply(CATS.map(c=>['cfg','kw_'+c.id,KW0[c.id]]));toast('키워드를 처음 상태로 돌렸습니다.',true)};
+
+/* ---------- 관리자 화면: 운영자 계정만. 막는 일은 보안 규칙이 합니다 ---------- */
+let AD=null;
+const when=t=>t?.toDate?t.toDate():t?new Date(t):null,dT=d=>d?`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`:'–',dD=d=>d?`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`:'–';
+const mb=b=>b>=1e8?(b/1073741824).toFixed(2)+'GB':b>=1e5?(b/1048576).toFixed(1)+'MB':Math.max(b?1:0,Math.round(b/1024))+'KB',num=n=>n.toLocaleString('ko-KR');
+async function loadAdmin(){if(!owner||cloud!='on')return;const db=F.getFirestore(),all=async c=>{const s=await F.getDocs(F.collection(db,c));use(Math.max(1,s.docs.length),0,0);return s.docs.map(d=>({id:d.id,...d.data()}))};
+  $('#adRe').disabled=true;
+  try{const[m,p,f]=await Promise.all(['members','profiles','feedback'].map(all));AD={m,p,f,at:new Date}}
+  catch(e){AD={err:(e?.code||'').includes('permission-denied')?'rule':'net'}}
+  $('#adRe').disabled=false;drawAdmin()}
+function drawAdmin(){const n=(AD?.f||[]).filter(x=>!x.done).length;$('#fbN').hidden=!n;$('#fbN').textContent=n;if(V.tab!='admin')return;
+  $('#adGo').href=`https://console.firebase.google.com/project/${FB?.projectId}/firestore/databases/-default-/usage`;
+  const g=$('#adMsg'),bad=AD?.err;g.hidden=!!AD&&!bad;g.textContent=!AD?'불러오는 중…':bad=='rule'?'새 보안 규칙이 아직 게시되지 않아 불러올 수 없습니다. 아래 ‘스터디원 초대’에서 보안 규칙을 복사해 게시한 뒤 새로고침을 눌러 주세요.':'불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.';
+  $('#adAt').textContent=AD?.at?dT(AD.at)+' 기준':'';for(const x of['#adKpi','#adU','#adF'])$(x).closest('.block').hidden=!AD||!!bad;if(!AD||bad)return;
+  const P=Object.fromEntries(AD.p.map(x=>[x.id,x])),M=Object.fromEntries(AD.m.map(x=>[x.id,x])),ids=[...new Set([...Object.keys(P),...Object.keys(M)])],L=ids.map(id=>({id,...P[id],join:when(M[id]?.at),own:!M[id],t:when(P[id]?.last)})).sort((a,b)=>(b.t||0)-(a.t||0));
+  const d=pday(),sum=f=>L.reduce((a,x)=>a+(f(x)||0),0),wk=L.filter(x=>x.t&&Date.now()-x.t<6048e5).length;
+  const K=[['저장량',sum(x=>x.bytes),1073741824,mb,'1GB'],['오늘 읽기',sum(x=>x.u?.[d]?.r),50000,num,'50,000회'],['오늘 쓰기',sum(x=>x.u?.[d]?.w),20000,num,'20,000회'],['이번 달 전송량',sum(x=>x.m?.[d.slice(0,6)]?.b),10737418240,mb,'10GB']];
+  $('#adKpi').innerHTML=K.map(([t,v,mx,f,l])=>{const q=v/mx*100;return`<div${q>=70?' class="hot"':''}>${t}<b>${f(v)} <small>/ ${l}</small></b><div class="track"><i style="width:${Math.min(100,v?Math.max(1,q):0)}%"></i></div>무료 한도의 ${q&&q<.1?'0.1% 미만':q.toFixed(1)+'%'}${q>=70?', 한도에 가까워졌습니다':''}</div>`}).join('');
+  $('#adUT').textContent=`사용 중인 계정 ${L.length}개`;
+  $('#adU').innerHTML=`<div class="hdr"><span>이름, 이메일</span><span>가입한 날</span><span>마지막 사용</span><span>저장량</span></div>`+L.map(x=>`<div><span><b>${esc(x.name||(x.email?x.email.split('@')[0]:'이름 확인 전'))}</b>${x.own?' <span class="muted">운영자</span>':''}<small>${esc(x.email||'이 계정이 새 버전에 접속하면 이름이 나옵니다')}</small></span><span><em>가입한 날</em>${x.own?'–':dD(x.join)}</span><span><em>마지막 사용</em>${dT(x.t)}</span><span><em>저장량</em>${x.bytes?mb(x.bytes):'–'}</span></div>`).join('')+`<p class="muted" style="padding:8px 0">최근 7일 동안 사용한 계정은 ${wk}개입니다.</p>`;
+  const F1=[...AD.f].sort((a,b)=>!!a.done-!!b.done||(when(b.at)||0)-(when(a.at)||0));$('#adFT').textContent=n?`건의사항 (새 건의 ${n}개)`:'건의사항';
+  $('#adF').innerHTML=F1.length?F1.map(x=>`<div class="fb${x.done?' ok':''}"><p>${esc(x.text||'')}</p><div class="row"><span class="muted">${esc(x.name||x.email||'')} · ${dT(when(x.at))} · ${esc(x.where||'')}</span><span class="row push"><button data-fdone="${esc(x.id)}">${x.done?'다시 열기':'처리함'}</button><button data-fdel="${esc(x.id)}">지우기</button></span></div></div>`).join(''):'<p class="muted">아직 들어온 건의가 없습니다.</p>'}
+$('#adRe').onclick=()=>loadAdmin();
+$('#adF').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.fdone||b.dataset.fdel,x=AD.f.find(y=>y.id==id),r=F.doc(F.getFirestore(),'feedback',id);if(!x)return;
+  if(b.dataset.fdel&&!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지우기';b.style.color='var(--sun)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='지우기';b.style.color=''}},4000);return}
+  b.disabled=true;try{if(b.dataset.fdel){await F.deleteDoc(r);AD.f=AD.f.filter(y=>y!=x)}else{await F.updateDoc(r,{done:!x.done});x.done=!x.done}drawAdmin()}catch{b.disabled=false;toast('바꾸지 못했습니다. 잠시 뒤 다시 눌러 주세요.')}};
+/* 건의하기: 가입한 사람 누구나 보내고 운영자만 읽습니다 */
+$('#fbBtn').onclick=()=>{if(cloud!='on')return toast(cloud=='join'?'초대 코드를 입력하면 건의를 보낼 수 있습니다.':cloud=='out'?'구글로 로그인하면 건의를 보낼 수 있습니다.':'계정에 연결된 뒤에 보낼 수 있습니다.');$('#fbE').textContent='';$('#fbD').showModal()};
+$('#fbC').onclick=()=>$('#fbD').close();
+$('#fbF').onsubmit=async e=>{e.preventDefault();const t=$('#fbX').value.trim(),b=$('#fbGo');if(!t)return $('#fbE').textContent='내용을 적어 주세요.';if(!navigator.onLine)return $('#fbE').textContent='인터넷 연결이 끊겨 있습니다. 연결된 뒤 다시 눌러 주세요.';b.disabled=true;$('#fbE').textContent='';
+  const w={month:'월간',week:'주간',stats:'통계',template:'표준계획',keywords:'키워드·백업',admin:'관리자'}[V.tab]+' 화면, '+(matchMedia('(pointer:coarse)').matches?Math.min(screen.width,screen.height)<600?'휴대폰':'태블릿':'컴퓨터')+', 버전 '+NEWS.length;
+  try{await F.addDoc(F.collection(F.getFirestore(),'feedback'),{uid:me.uid,name:(me.displayName||'').slice(0,100),email:me.email,text:t,where:w,at:F.serverTimestamp(),done:false});use(1,1,0);$('#fbX').value='';$('#fbD').close();toast('건의를 보냈습니다. 고맙습니다.');if(owner)loadAdmin()}
+  catch(x){$('#fbE').textContent=(x?.code||'').includes('permission-denied')?'아직 건의를 받을 준비가 되지 않았습니다. 운영자에게 직접 알려 주세요.':'보내지 못했습니다. 잠시 뒤 다시 눌러 주세요. 적은 내용은 그대로 있습니다.'}
+  finally{b.disabled=false}};
 
 /* ---------- 동작 ---------- */
 let toT;function toast(t,undo){const b=$('#toast');b.textContent='';const s=document.createElement('span');s.textContent=t;b.append(s);if(undo){const[l,f]=Array.isArray(undo)?undo:['되돌리기',()=>doUndo()],u=document.createElement('button');u.textContent=l;u.onclick=()=>{b.hidden=true;f()};b.append(u)}b.hidden=false;clearTimeout(toT);toT=setTimeout(()=>b.hidden=true,t.length>40?10000:5000)}
@@ -774,13 +889,14 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('button,a,tr[da
   if(d.act)ACT[d.act]();
   else if(d.shot)doShot(d.shot);
   else if(d.chip!=null){fillSel(d.chip);if(!multi()&&sel.r<G.rows-1)pick(sel.r+1,sel.c,false,true);if(!touchT)grab()}
+  else if(d.cat){const w=lastW;setCat(d.cat);lastW=w;if(!touchT&&G)grab()}
   else if(d.copy){const n=copyDone([unkey(d.copy)]);toast(n?`${md(unkey(d.copy))} 실행 ${n}칸을 목표대로 채웠습니다.`:'옮길 목표가 없습니다.',!!n)}
   else if(d.plus){const[m,i]=d.plus.split('-');step(m,i,1)}
   else if(d.day){V.day=+d.day;renderWeek()}
   else if(d.week){V.w=+d.week;location.hash='week'}
   else if(d.w&&V.tab=='stats'){V.w=+d.w;renderStats()}});
 /* 버튼을 눌러도 편집 중인 칸이 먼저 저장되고, 선택은 유지 */
-$('#wChips').addEventListener('pointerdown',e=>{if(e.pointerType!='touch')e.preventDefault()});
+for(const x of $$('#wChips,.cbar'))x.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')e.preventDefault()});
 $('#wMode').onclick=e=>{const m=e.target.dataset.m;if(m){V.wm=m;sel={r:0,c:0,r2:0,c2:0};renderWeek()}};
 $('#mMode').onclick=e=>{const m=e.target.dataset.m;if(m){V.mm=m;sel={r:0,c:0,r2:0,c2:0};renderMonth()}};
 $('#yCat').onclick=e=>{const m=e.target.dataset.m;if(m){V.yc=m;renderStats()}};
@@ -796,14 +912,15 @@ $('#bkLoad').onclick=()=>$('#bkFile').click();
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=LS||!j.docs)throw 0;const ch=[];for(const d in j.docs)if(/^(w\d{8}|m\d{6}|cfg|tpl)$/.test(d))for(const k in j.docs[d])ch.push([d,k,String(j.docs[d][k])]);S.apply(ch);toast('백업을 불러왔습니다. 같은 칸은 백업 내용으로 바뀌었습니다.',true)}catch{toast('이 사이트에서 저장한 백업 파일이 아닙니다.')}};
 
 /* ---------- 그리기 ---------- */
-function render(){for(const s of['week','month','stats','template','keywords','setup'])$('#v-'+s).hidden=s!=V.tab;$$('nav a').forEach(a=>a.hash=='#'+V.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#tip').hidden=true;
-  ({week:renderWeek,month:renderMonth,stats:renderStats,template:renderTpl,keywords:renderKw,setup(){}})[V.tab]();showStatus()}
-function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month'){renderGoals();monthSum()}if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(V.tab!='setup')render()}
+function render(){for(const s of['week','month','stats','template','keywords','admin','setup'])$('#v-'+s).hidden=s!=V.tab;$$('nav a').forEach(a=>a.hash=='#'+V.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#tip').hidden=true;
+  ({week:renderWeek,month:renderMonth,stats:renderStats,template:renderTpl,keywords:renderKw,admin(){drawAdmin();renderInvite()},setup(){}})[V.tab]();showStatus()}
+function refresh(){if(V.tab=='week'){chips();weekSummary();weekSum()}if(['week','month','template'].includes(V.tab)){if(V.tab=='month'){renderGoals();monthSum()}if(!editing){paint();drawSel()}else for(let r=0;r<G.rows;r++)for(let c=0;c<G.cols;c++)if(r!=sel.r||c!=sel.c)paintCell(td(r,c),r,c)}else if(!['setup','admin'].includes(V.tab))render()}
 function toNow(){const x=$('#gWeek .nowr'),w=$('#gWeek');if(x)w.scrollTop=Math.max(0,x.parentNode.offsetTop-w.clientHeight/2)}
-function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','setup'].includes(h)?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='week')toNow();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1),t=['week','month','stats','template','keywords','admin','setup'].includes(h)&&!(h=='admin'&&!owner&&(role||['out','join','none'].includes(cloud)))?h:FB?'week':'setup';if(editing)commit();if(t!=V.tab||!G)sel={r:0,c:0,r2:0,c2:0};V.tab=t;render();if(t=='admin')loadAdmin();if(t=='week')toNow();scrollTo(0,0)}
 addEventListener('hashchange',route);
 /* ---------- 업데이트 소식: 사용자가 알 만한 변경을 올릴 때마다 맨 위에 한 줄 추가합니다. 버전 번호는 줄 수로 자동으로 매겨집니다 ---------- */
 const NEWS=[
+  ['2026-12-31',['표 위에 분류 버튼을 추가했습니다. 처음 쓰는 단어를 적고 누르면 그 분류로 정해집니다.','위쪽 ‘건의하기’ 버튼으로 바라는 점을 보낼 수 있습니다.','목표 복사와 실적 복사 버튼을 노란색으로 바꿨습니다.','운영자 화면에 가입한 사람의 이름, 이메일, 마지막 사용일, 저장량이 표시됩니다.']],
   ['2026-12-31',['사용법을 한 장씩 넘겨 보는 그림 안내로 바꿨습니다.','처음 가입하면 사용법이 자동으로 열립니다.']],
   ['2026-12-31',['휴대폰 화면을 다듬었습니다. 메뉴 다섯 개와 요일 버튼이 한 화면에 모두 보입니다.','오래된 휴대폰에서도 색이 제대로 나오게 했습니다.','업데이트 소식 칸을 추가했습니다.']],
   ['2026-12-31',['상단에 ‘사용법’ 버튼을 추가했습니다.','어두운 화면에서 ‘목표대로’ 버튼 글자가 안 보이던 문제를 고쳤습니다.']],
