@@ -309,7 +309,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.112326';/*VER*/
+const VER='20261231.112532';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -820,7 +820,7 @@ $('#ver').textContent=`지금 버전 ${NEWS.length} (${VER})`;
 $('#newsList').innerHTML=NEWS.slice(0,3).map(nItem).join('')+(NEWS.length>3?`<details><summary>이전 소식 ${NEWS.length-3}개 보기</summary>${NEWS.slice(3).map((n,i)=>nItem(n,i+3)).join('')}</details>`:'');
 function openNews(){if(V.tab!='keywords'){V.tab='keywords';history.pushState(null,'','#keywords');route()}$('#news').scrollIntoView()}
 /* 새 버전을 처음 연 사람에게 한 번만 알림. 처음 온 사람에게는 띄우지 않습니다 */
-function tellNews(){try{const k='goal2027-news',o=+localStorage.getItem(k);localStorage.setItem(k,NEWS.length);if(o&&o<NEWS.length)toast(`버전 ${NEWS.length}로 업데이트되었습니다.`,['바뀐 내용 보기',openNews])}catch{}}
+function tellNews(){try{const k='goal2027-news',o=+localStorage.getItem(k);localStorage.setItem(k,NEWS.length);if(o&&o<NEWS.length)toast(`새 버전(${NEWS.length})으로 업데이트되었습니다.`,['바뀐 내용 보기',openNews])}catch{}}
 $('#wSel').innerHTML=WEEKS.map((w,i)=>`<option value="${i}">${i+1}주 (${md(w)}~${md(add(w,6))})</option>`).join('');
 $('#mSel').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">2027년 ${i+1}월</option>`).join('');
 setInterval(()=>{const k=key(new Date);if(k!=T){T=k;if(!editing&&!['keywords','setup'].includes(V.tab))render()}},60000);
