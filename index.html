@@ -64,7 +64,7 @@ main{padding-block:12px 24px}
 .tools{margin-block:8px}
 .caps{gap:6px}.caps button{font-weight:700;background:var(--key);color:#101418;border-color:var(--key)}
 .cbar span{flex:none;white-space:nowrap}.cbar{display:flex;align-items:center;gap:6px;margin:8px 0}.cbar button{min-height:32px;padding:0 14px;font-weight:700;border:1px solid var(--line)}.cbar button[aria-pressed=true]{box-shadow:0 0 0 2px var(--focus)}.cbar small{margin-left:6px}
-@media(max-width:640px){.cbar{gap:5px}.cbar small{display:none}.cbar span{font-size:13px}.cbar span{display:none}.cbar button{flex:1;padding:0;min-height:36px;font-size:14px}}
+@media(max-width:640px){.cbar{gap:5px}.cbar small{display:none}.cbar span{display:none}.cbar button{flex:1;padding:0;min-height:36px;font-size:14px}}
 #shot{border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);max-width:min(980px,calc(100vw - 24px))}#shot::backdrop{background:#0008}
 #shot img{display:block;max-width:100%;max-height:66dvh;margin:10px auto;border:1px solid var(--line)}#shot .go{background:var(--key);color:#101418;border:0;font-weight:700}
 .focus{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin-top:2px}.focus span{display:inline-flex;gap:8px;align-items:center}
@@ -328,7 +328,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20261231.154435';/*VER*/
+const VER='20261231.154655';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -580,7 +580,7 @@ function drawSel(scroll){if(!G)return;for(const x of G.el.querySelectorAll('.sel
   const[a,b,d,e]=box();if(multi())for(let r=a;r<=d;r++)for(let c=b;c<=e;c++)td(r,c)?.classList.add('sel');
   const x=td(sel.r,sel.c);x?.classList.add('act');if(x&&ed.parentNode!=x){const had=document.activeElement==ed;x.append(ed);if(had)grab()}td(d,e)?.append(fh);
   if(scroll)reveal(td(sel.r2,sel.c2));markCat()}
-function markCat(){const c=classify(val(sel.r,sel.c))?.cat;for(const b of $$('section:not([hidden]) .cbar button'))b.setAttribute('aria-pressed',b.dataset.cat==c)}
+function markCat(){const c=classify(val(sel.r,sel.c))?.cat;for(const b of $$('section:not([hidden]) .cbar [data-cat]'))b.setAttribute('aria-pressed',b.dataset.cat==c)}
 function reveal(x){if(!x||x.closest('thead'))return;const w=G.el,a=w.getBoundingClientRect(),b=x.getBoundingClientRect(),top=a.top+(w.querySelector('thead')?.offsetHeight||0),left=a.left+(w.querySelector('.tm')?.offsetWidth||0);
   if(b.top<top)w.scrollTop-=top-b.top;else if(b.bottom>a.bottom-14)w.scrollTop+=b.bottom-a.bottom+14;
   if(b.left<left)w.scrollLeft-=left-b.left;else if(b.right>a.right-14)w.scrollLeft+=b.right-a.right+14}
