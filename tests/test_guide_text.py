@@ -13,7 +13,7 @@ with sync_playwright() as p:
         c=b.new_context(device_scale_factor=1,**k);route.font(c);c.route('https://www.gstatic.com/**',lambda q:q.abort())
         g=c.new_page();g.on('pageerror',lambda x:errs.append(str(x)));g.goto('http://localhost:8516/');g.wait_for_timeout(700)
         g.screenshot(path=OUT+f'g_{n}_0.png');g.click('#guideBtn');g.click('#gMode');g.wait_for_timeout(200)
-        for t in ['start','month','week','stats','set']:
+        for t in ['start','month','week','diary','stats','set']:
             g.click(f'[data-g={t}]');vis=g.eval_on_selector_all('#guideB>div','e=>e.filter(x=>!x.hidden).map(x=>x.id)');o=g.evaluate("[document.querySelector('#guideB').scrollWidth-document.querySelector('#guideB').clientWidth,document.querySelector('#guideB').scrollTop]")
             print(n,t,vis,o);g.wait_for_timeout(100);g.screenshot(path=OUT+f'g_{n}_{t}.png')
         g.keyboard.press('Escape');e=g.evaluate("document.querySelector('#guide').open");g.click('#guideBtn');g.click('#guideX');x=g.evaluate("document.querySelector('#guide').open");g.click('#guideBtn');g.mouse.click(3,3);y=g.evaluate("document.querySelector('#guide').open")
@@ -24,7 +24,7 @@ with sync_playwright() as p:
             # 설명에 나온 버튼 이름이 실제 화면에 있는지
             labels=set(g.eval_on_selector_all('#guide .k','e=>e.map(x=>x.textContent)'));real=set()
             g.evaluate("location.hash='month'");g.wait_for_timeout(200);g.fill('#f1t','임장');g.fill('#f1n','4')
-            for h in ['month','week','stats','template','keywords']:
+            for h in ['month','week','diary','stats','template','keywords']:
                 g.evaluate(f"location.hash='{h}'");g.wait_for_timeout(250);real|=set(g.eval_on_selector_all('main button,main label','e=>e.map(x=>x.textContent.trim())'))
             print('missing labels',labels-real);print('ver',g.inner_text('#ver'))
     print('errors',errs);b.close()

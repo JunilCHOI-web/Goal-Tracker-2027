@@ -37,7 +37,7 @@ if __name__=='__main__':
         c=b.new_context(viewport=dict(width=w,height=h),device_scale_factor=2,has_touch=True,is_mobile=True,color_scheme=cs);route.font(c);c.route('https://www.gstatic.com/**',lambda q:q.abort())
         c.add_init_script('if(!localStorage["goal2027-v1"])localStorage["goal2027-v1"]='+json.dumps(seed))
         g=c.new_page();er=[];g.on('pageerror',lambda x:er.append(str(x)));g.goto('http://localhost:8517/#week');g.wait_for_timeout(900)
-        for t in ['month','week','stats','template','keywords']:
+        for t in ['month','week','diary','stats','template','keywords']:
             g.evaluate(f"location.hash='{t}'");g.wait_for_timeout(350);print(n,w,t,*g.evaluate(CHK));g.screenshot(path=OUT+f'm_{n}_{t}.png',full_page=True)
         g.click('#guideBtn');print(n,'guide',*g.evaluate(CHK));g.click('#guideX')
         g.evaluate("document.querySelector('#joinD').showModal()");print(n,'join',*g.evaluate(CHK));g.screenshot(path=OUT+f'm_{n}_join.png');g.evaluate("document.querySelector('#joinD').close()")
