@@ -228,6 +228,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 .tags span{display:inline-flex;align-items:center;border-radius:8px;padding-left:10px;font-size:15px}.tags span button{border:0;background:none;min-height:34px;padding:0 9px;font-size:16px}
 .tags input{width:150px;min-height:38px!important}
 @media(max-width:640px){.kwrow{grid-template-columns:minmax(0,1fr)}}
+#cl{max-width:820px}#cl ol{padding-left:1.4em;margin:10px 0 0}#cl li{padding:10px 0;border-top:1px solid var(--line)}#cl input[type=url]{flex:1 1 260px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px;font-size:16px}#cl textarea{width:100%;height:150px;margin-top:8px;font:13px/1.4 ui-monospace,monospace}#clMsg{margin-top:8px;font-size:15px}#cl summary{cursor:pointer;padding:10px 0;font-size:15px}
 #news{max-width:760px}.nw{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 20px;font-size:15px}.nw b{display:block;font-size:16px}.nw ul{margin:0;padding-left:1.1em}.nw li+li{margin-top:3px}
 #newsList{margin-top:12px}#news summary{cursor:pointer;padding:10px 0;border-top:1px solid var(--line);font-size:15px}@media(max-width:640px){.nw{grid-template-columns:minmax(0,1fr)}.nw>div b,.nw>div span{display:inline;margin-right:8px}}
 </style>
@@ -239,6 +240,17 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
   <p class="muted">칸에 키워드가 들어 있으면 색이 바뀌고 통계에 잡힙니다. 키워드가 여러 개면 칸에서 먼저 나오는 것을 따릅니다. 예) ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디. "일"처럼 따옴표로 감싼 키워드는 따로 떨어진 단어일 때만 맞습니다.</p>
   <div id="kwList" style="margin-top:14px"></div>
   <div class="row" style="margin-top:14px"><button id="kwReset">키워드 처음 상태로</button></div>
+  <div class="block" id="cl"><h2>Claude 기록 가져오기</h2>
+    <p class="muted">Claude가 구글 시트에 적어 둔 시간별 기록을 실행 칸에 채웁니다. 한 번 연결하면 이 계정으로 로그인한 모든 기기에서, 사이트를 열 때와 열어 둔 동안 2분마다 가져옵니다. 직접 적었거나 고친 칸은 바꾸지 않습니다.</p>
+    <p id="clMsg" role="status"></p>
+    <details id="clHow"><summary>연결 방법</summary><ol>
+      <li>Claude가 만든 구글 시트 ‘목표실적 Claude 기록’을 열고, 메뉴에서 <b>확장 프로그램 &gt; Apps Script</b>를 누릅니다.</li>
+      <li>편집 칸의 내용을 모두 지우고, <button id="clCode">스크립트 복사</button>로 복사한 내용을 붙여 넣은 뒤 저장합니다. 스크립트에는 이 계정만의 열쇠가 들어 있으니 다른 사람에게 보내지 마세요.<textarea id="clText" readonly hidden aria-label="복사할 스크립트"></textarea></li>
+      <li><b>배포 &gt; 새 배포</b>에서 유형을 <b>웹 앱</b>으로 고릅니다. 실행 계정은 ‘나’, 액세스 권한은 ‘모든 사용자’로 두고 배포합니다. 권한 확인 창이 뜨면 내 계정을 고르고 ‘고급’ &gt; ‘이동(안전하지 않음)’ &gt; ‘허용’을 누릅니다. 내가 만든 스크립트라서 나오는 경고입니다.</li>
+      <li>나온 웹 앱 URL(…/exec로 끝남)을 아래에 붙여 넣고 <b>연결</b>을 누릅니다.</li>
+    </ol></details>
+    <div class="row" style="margin-top:10px"><input type="url" id="clUrl" placeholder="https://script.google.com/macros/s/…/exec" aria-label="웹 앱 URL" spellcheck="false"><button class="go" id="clSave">연결</button><button id="clNow">지금 가져오기</button><button id="clOff">연결 끊기</button></div>
+  </div>
   <div class="block"><h2>백업</h2><p class="muted" id="where"></p><div class="row" style="margin-top:10px"><button id="bkSave">전체 백업 저장(.json)</button><button id="bkLoad">백업 불러오기</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
   <div class="block" id="news"><h2>업데이트 소식</h2><p class="muted" id="ver"></p><div id="newsList"></div></div>
 </section>
@@ -360,7 +372,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 <div id="g-month" hidden><p>이번 달에 꼭 이룰 것과 날짜별 목표를 정하는 화면입니다.</p><dl><dt>집중 목표 3가지</dt><dd>목표, 기한, 목표 횟수를 적습니다. 주간 화면 위쪽에도 보입니다.</dd><dt><span class="k">−</span><span class="k">+</span></dt><dd>집중 목표를 실행한 횟수를 하나씩 빼거나 더합니다.</dd><dt><span class="k">달성</span></dt><dd>이룬 집중 목표에 표시합니다.</dd><dt>요일별 목표</dt><dd>지난달 마지막 주부터 보입니다. 1월은 12월 27일, 2월은 1월 24일부터입니다. 겹치는 주는 두 달에 같은 내용으로 나옵니다. 하루에 3칸이며, 중요한 것을 위에 적습니다. 주간 화면 맨 위의 목표 1~3과 같은 칸이라 한쪽을 고치면 함께 바뀝니다.</dd></dl><h3>버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span></dt><dd>지난달과 다음 달로 옮깁니다. 가운데 목록에서 달을 바로 고를 수도 있습니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span></dt><dd>목표와 실행을 함께 보거나 하나만 봅니다. 화면이 좁으면 표를 좌우로 밀어 보세요.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 달의 표를 이미지로 복사합니다. 실적은 입력한 주까지만 담깁니다.</dd><dt>표 왼쪽의 주 번호</dt><dd>누르면 그 주의 주간 화면이 열립니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>아래 그래프</h3><p>달력에 보이는 요일별 목표 전체를 100%로 보고 분류별 비율을 보여 줍니다. 옅은 막대가 목표, 진한 막대가 실행입니다.</p></div>
 <div id="g-week" hidden><p>시간을 계획하고, 실제로 어떻게 보냈는지 적는 화면입니다. 표 맨 위 세 줄은 그날의 목표이고, 그 아래가 시간표입니다. 시간표는 30분 단위이며 새벽 2시부터 7시까지는 1시간 단위입니다.</p><h3>목표를 채울 때</h3><dl><dt><span class="k">표준계획 채우기</span></dt><dd>미리 만들어 둔 한 주 일과를 목표의 빈 칸에 넣습니다.</dd><dt><span class="k">지난주 목표 가져오기</span></dt><dd>지난주의 시간 계획을 목표의 빈 칸에 넣습니다.</dd><dt>분류 버튼</dt><dd>표 위의 투자, 나눔, 업무 같은 버튼입니다. 단어를 적은 칸을 고르고 누르면 그 단어가 그 분류로 정해지고, 다음부터 자동으로 색이 칠해집니다. 잘못 정했으면 다른 분류를 누르거나 ‘분류 지우기’를 누릅니다.</dd><dt><span class="k">이전 입력 반복</span></dt><dd>마지막에 적은 내용을 고른 칸에 다시 넣고 아래 칸으로 내려갑니다. 이어서 누르면 계속 채워지고, 여러 칸을 골랐으면 한꺼번에 채워집니다. 휴대폰에서는 ‘반복’으로 보입니다.</dd><dt>추천 키워드</dt><dd>분류마다 2개씩 나옵니다. 칸을 고르고 누르면 바로 입력되고 아래 칸으로 내려갑니다. 나올 단어는 ‘키워드·백업’ 화면 맨 위에서 정합니다. 월간 목표와 표준계획 화면에도 있습니다.</dd><dt><span class="k">분류 지우기</span></dt><dd>고른 칸에 적힌 단어의 분류를 지웁니다. 글은 그대로 남고 색만 없어집니다. 오타를 분류했거나 분류를 잘못 골랐을 때 씁니다. 같은 단어가 들어간 다른 칸의 색도 함께 없어집니다.</dd><dt>칸 비우기</dt><dd>컴퓨터에서는 칸을 고르고 Delete를 누릅니다. 태블릿과 휴대폰에서는 칸을 두 번 눌러 글을 지웁니다.</dd></dl><h3>실행을 채울 때</h3><dl><dt><span class="k">목표대로</span></dt><dd>그날의 목표를 실행의 빈 칸에 옮깁니다. 계획대로 보낸 날에 씁니다. 실행 표의 날짜 옆에 있고, 컴퓨터에서는 날짜에 마우스를 올리면 나타납니다.</dd><dt><span class="k">목표를 실행으로 복사</span></dt><dd>한 주의 목표를 실행의 빈 칸에 한 번에 옮깁니다. ‘하루’ 보기에서는 그날만 옮깁니다.</dd></dl><p>표준계획, 지난주 목표, 목표대로, 실행으로 복사는 모두 빈 칸만 채우므로 이미 적은 내용은 바뀌지 않습니다.</p><h3>그 밖의 버튼</h3><dl><dt><span class="k">‹</span><span class="k">›</span><span class="k">이번 주</span></dt><dd>다른 주로 옮기거나 이번 주로 돌아옵니다.</dd><dt><span class="k">나란히</span><span class="k">목표</span><span class="k">실행</span><span class="k">하루</span></dt><dd>보는 방식을 바꿉니다. 휴대폰에서는 ‘하루’가 보기 편하고, 나머지는 표를 좌우로 밀어 보면 됩니다.</dd><dt><span class="k">목표 복사</span><span class="k">실적 복사</span></dt><dd>보고 있는 주의 표를 이미지로 복사합니다. 실적은 입력한 날까지만 담깁니다.</dd><dt><span class="k">캘린더 파일(.ics)</span></dt><dd>목표에 적은 투자·나눔·관계 일정을 캘린더 앱에 넣을 수 있는 파일로 저장합니다. 10분 전 알림이 함께 들어갑니다.</dd><dt><span class="k">+1</span></dt><dd>집중 목표를 실행한 횟수를 하나 더합니다. 월간 목표에서 목표 횟수를 적으면 나타납니다.</dd><dt><span class="k">범위 선택</span></dt><dd>태블릿과 휴대폰에만 보입니다. 첫 칸을 누르고 이 버튼을 켠 뒤 마지막 칸을 누르면 그 사이가 모두 선택됩니다. 마지막 칸을 한 번 더 누르고 적으면 한 번에 채워집니다.</dd><dt><span class="k">되돌리기</span><span class="k">다시</span></dt><dd>방금 한 작업을 취소하거나, 취소한 작업을 다시 합니다.</dd></dl><h3>키보드 단축키</h3><dl><dt>방향키</dt><dd>칸 이동. Shift와 함께 누르면 여러 칸 선택</dd><dt>Enter, F2</dt><dd>적힌 내용 고치기</dd><dt>Delete</dt><dd>지우기</dd><dt>Ctrl+C, X, V</dt><dd>복사, 잘라내기, 붙여넣기. 엑셀이나 구글 시트에서 복사한 내용도 붙여넣을 수 있습니다.</dd><dt>Ctrl+Z, Y</dt><dd>되돌리기, 다시</dd><dt>Ctrl+D</dt><dd>고른 칸의 첫 줄을 아래로 채우기</dd></dl><p>선택한 칸 모서리의 점을 끌어도 같은 내용이 채워집니다.</p></div>
 <div id="g-stats" hidden><p>실행 칸에 적은 내용을 분류별 시간으로 모아 보여 줍니다.</p><dl><dt>위쪽 그래프</dt><dd>1년 동안의 주별 실행 시간입니다. 막대를 누르면 그 주의 결과가 아래에 나옵니다.</dd><dt><span class="k">전체</span><span class="k">나눔</span><span class="k">업무</span></dt><dd>분류를 고르면 그 분류의 시간만 그래프로 봅니다.</dd><dt>분류별 목표와 실행</dt><dd>고른 주에 계획한 시간과 실제로 쓴 시간을 비교합니다.</dd><dt>키워드별 실행 시간</dt><dd>임장, 강의처럼 적은 키워드마다 몇 시간을 썼는지 보여 줍니다.</dd><dt>색이 정해지지 않은 실행</dt><dd>분류되지 않은 말이 있을 때만 보입니다. 분류를 고르면 키워드로 등록되고 통계에 바로 반영됩니다.</dd><dt><span class="k">이 주 입력하러 가기</span></dt><dd>고른 주의 주간 화면을 엽니다.</dd><dt><span class="k">CSV로 저장</span></dt><dd>주별 시간표를 엑셀에서 열 수 있는 파일로 저장합니다.</dd></dl></div>
-<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>자주 쓰는 키워드</h3><p>표 위 추천 줄에 나올 단어를 분류마다 2개씩 정합니다. 비워 두면 최근에 많이 쓴 단어가 자동으로 나옵니다. 처음 쓰는 단어를 적으면 그 분류의 키워드로도 등록됩니다.</p><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>표 위의 분류 버튼으로 정한 단어도 여기에 모입니다. 직접 추가하려면 분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl><h3>업데이트 소식</h3><p>사이트가 바뀔 때마다 버전과 바뀐 내용을 ‘키워드·백업’ 화면 맨 아래에 적어 둡니다.</p></div>
+<div id="g-set" hidden><h3>표준계획</h3><p>매주 반복되는 일과를 적어 두는 화면입니다. 처음에는 예시가 들어 있으니 내 일과에 맞게 고쳐 쓰세요.</p><dl><dt><span class="k">보고 있는 주에 채우기</span></dt><dd>주간 화면에서 마지막으로 본 주의 빈 목표 칸에 넣습니다.</dd></dl><h3>자주 쓰는 키워드</h3><p>표 위 추천 줄에 나올 단어를 분류마다 2개씩 정합니다. 비워 두면 최근에 많이 쓴 단어가 자동으로 나옵니다. 처음 쓰는 단어를 적으면 그 분류의 키워드로도 등록됩니다.</p><h3>키워드</h3><p>어떤 말을 어느 분류로 볼지 정합니다. 한 칸에 키워드가 여러 개면 먼저 나오는 것을 따릅니다. ‘이동/독서’는 기타, ‘독서/이동’은 투자/성장/스터디입니다.</p><dl><dt>키워드 추가</dt><dd>표 위의 분류 버튼으로 정한 단어도 여기에 모입니다. 직접 추가하려면 분류 옆 칸에 적고 Enter를 누릅니다.</dd><dt><span class="k">×</span></dt><dd>키워드를 뺍니다.</dd><dt><span class="k">키워드 처음 상태로</span></dt><dd>추가하거나 뺀 키워드를 모두 처음으로 돌립니다.</dd></dl><h3>백업</h3><dl><dt><span class="k">전체 백업 저장(.json)</span></dt><dd>모든 기록을 파일 하나로 내려받습니다.</dd><dt><span class="k">백업 불러오기</span></dt><dd>저장해 둔 파일의 기록을 다시 넣습니다. 같은 칸은 백업 내용으로 바뀝니다.</dd></dl><h3>Claude 기록 가져오기</h3><p>Claude가 구글 시트에 적어 둔 시간별 기록을 실행 칸에 채웁니다. 연결 방법은 화면의 ‘연결 방법’을 펼치면 나옵니다. 한 번 연결하면 사이트를 열 때와 열어 둔 동안 2분마다 가져오고, 직접 적었거나 고친 칸, 지운 칸은 다시 채우지 않습니다.</p><dl><dt><span class="k">지금 가져오기</span></dt><dd>기다리지 않고 바로 가져옵니다.</dd><dt><span class="k">연결 끊기</span></dt><dd>더 가져오지 않습니다. 이미 채운 칸은 남습니다.</dd></dl><h3>업데이트 소식</h3><p>사이트가 바뀔 때마다 버전과 바뀐 내용을 ‘키워드·백업’ 화면 맨 아래에 적어 둡니다.</p></div>
 </div></dialog>
 <div id="tip" hidden></div>
 <style>#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;background:var(--bar);color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100vw - 32px);font-size:15px;min-height:52px;padding-right:18px}#toast button{flex:none;color:#101418;background:var(--key);border:0}</style>
@@ -571,7 +583,7 @@ function listen(user){
     const srt=o=>JSON.stringify(Object.keys(o).filter(d=>Object.keys(o[d]).length).sort().map(d=>[d,Object.entries(o[d]).sort((a,b)=>a[0]<b[0]?-1:1)])),same=srt(next)==srt(S.docs);
     const first=!ready;S.docs=next;ready=true;cloud='on';
     if(!same){S.ver++;memo=new Map;saveLocal();refresh()}
-    if(first){fixKw();whoAmI(user);setTimeout(report,3000)}
+    if(first){fixKw();whoAmI(user);setTimeout(report,3000);setTimeout(clPull,1500)}
     if(first&&Object.keys(S.dirty).length)queue();else showStatus();
   },e=>{clearTimeout(slow);fail(e)})}
 async function connect(){
@@ -899,7 +911,7 @@ $('#guide').onclick=e=>{if(e.target.id=='guide')$('#guide').close()};
 $('#guideTabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;for(const x of $$('#guideTabs button')){x.setAttribute('aria-pressed',x==b);$('#g-'+x.dataset.g).hidden=x!=b}b.scrollIntoView({block:'nearest',inline:'nearest'});$('#guideB').scrollTop=0};
 
 /* ---------- 키워드 ---------- */
-function renderKw(){renderInvite();const A=document.activeElement,f=A?.id,fv=/^(kwNew|fav)-/.test(f||'')?A.value:null,F=favs();
+function renderKw(){renderInvite();clShow();const A=document.activeElement,f=A?.id,fv=/^(kwNew|fav)-/.test(f||'')?A.value:null,F=favs();
   $('#favList').innerHTML=CATS.map(c=>{const own=favSet(c.id);return`<div><b><i class="sw" style="background:var(--s-${c.id})"></i> ${c.name}</b>${[0,1].map(i=>`<input type="text" id="fav-${c.id}-${i}" maxlength="20" value="${esc(own[i])}" placeholder="${F[c.id][i].auto?esc(F[c.id][i].t):''}" aria-label="${c.name} 자주 쓰는 키워드 ${i+1}">`).join('')}</div>`}).join('');
   $('#kwList').innerHTML=CATS.map(c=>`<div class="kwrow"><h3><i class="sw" style="background:var(--s-${c.id})"></i>${c.name}</h3><div class="tags">${kws(c.id).map(k=>`<span class="c-${c.id}">${esc(k)}<button data-del="${esc(k)}" data-c="${c.id}" aria-label="${esc(k)} 삭제">×</button></span>`).join('')}<input type="text" id="kwNew-${c.id}" placeholder="키워드 추가" aria-label="${c.name} 키워드 추가"></div></div>`).join('');if(fv!=null){const x=$('#'+f);if(x){x.focus();x.value=fv}}}
 /* 자주 쓰는 키워드 정하기. 그 분류의 키워드가 아니면 키워드로도 등록하고, 다른 분류 자리에 있던 같은 단어는 뺍니다 */
@@ -1043,7 +1055,67 @@ $('#unList').onchange=e=>{const c=e.target.value,k=e.target.dataset.un;if(c){add
 $('#csvBtn').onclick=()=>{const cs=[...CATS.map(c=>c.id),'none'];save('2027_주별실적.csv','\ufeff'+[['주','시작 날짜','종료 날짜',...cs.map(c=>NAME[c])],...WEEKS.map((w,i)=>[i+1+'주',md(w),md(add(w,6)),...cs.map(c=>agg(i).a[c]/2)])].map(r=>r.join(',')).join('\r\n'))};
 $('#bkSave').onclick=()=>save('2027_목표실적_백업.json',JSON.stringify({app:LS,docs:S.docs}));
 $('#bkLoad').onclick=()=>$('#bkFile').click();
-$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=LS||!j.docs)throw 0;const ch=[];for(const d in j.docs)if(/^(w\d{8}|m\d{6}|cfg|tpl)$/.test(d))for(const k in j.docs[d])ch.push([d,k,String(j.docs[d][k])]);S.apply(ch);if(j.docs.cfg)fixKw(+j.docs.cfg.kwv||0);toast('백업을 불러왔습니다. 같은 칸은 백업 내용으로 바뀌었습니다.',true)}catch{toast('이 사이트에서 저장한 백업 파일이 아닙니다.')}};
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=LS||!j.docs)throw 0;const ch=[];for(const d in j.docs)if(/^(w\d{8}|i\d{8}|m\d{6}|cfg|tpl)$/.test(d))for(const k in j.docs[d])ch.push([d,k,String(j.docs[d][k])]);S.apply(ch);if(j.docs.cfg)fixKw(+j.docs.cfg.kwv||0);toast('백업을 불러왔습니다. 같은 칸은 백업 내용으로 바뀌었습니다.',true)}catch{toast('이 사이트에서 저장한 백업 파일이 아닙니다.')}};
+
+/* ---------- Claude 기록 가져오기: Claude가 구글 시트(날짜|시작|끝|내용)에 적은 기록을 실행 칸(a…s…)에 채웁니다 ----------
+   시트에 붙인 Apps Script 웹 앱이 cfg의 cl_key가 맞을 때만 마지막 500줄을 돌려줍니다. 주소는 cfg의 cl_url.
+   가져온 값은 주마다 i{일요일} 문서에 칸 이름 그대로 남깁니다. 시트가 바뀐 칸만 다시 쓰고, 사람이 고치거나 지운 칸은 건드리지 않습니다 */
+const clDate=s=>{const m=String(s||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?D(+m[1],+m[2],+m[3]):null};
+const clTime=s=>{s=String(s||'').trim();const m=s.match(/(\d{1,2})\s*(?::|시)\s*(\d{1,2})?/)||s.match(/^(\d{1,2})$/);if(!m)return null;
+  let h=+m[1];const mi=+(m[2]||0),pm=/오후|pm/i.test(s);if(pm&&h<12)h+=12;if(/오전|am/i.test(s)&&h==12)h=0;return h>24||mi>59?null:h*60+mi};
+/* 시트 한 줄 → [[주 문서, 칸 이름, 표시 문서]...]. 날짜는 시작 시각의 달력 날짜. 새벽 0~5시는 표에서 전날에 속합니다 */
+function clSlots(r){const d=clDate(r[0]),a=clTime(r[1]),b0=clTime(r[2]);if(!d||a==null)return[];
+  let st=Math.round(a/30)*30,en=b0==null?st+30:Math.round(b0/30)*30;if(en<=st)en+=1440;en=Math.min(en,st+1440);
+  const out=[],lo=WEEKS[0],hi=add(WEEKS[52],7);
+  for(let t=st;t<en;t+=30){const cal=add(d,Math.floor(t/1440)),c=t%1440,day=c<300?add(cal,-1):cal;if(day<lo||day>=hi)continue;
+    const w=wdoc(day);out.push([w,'a'+key(day)+'s'+((c-300+1440)%1440/30),'i'+w.slice(1)])}
+  return out}
+/* 바꿀 내용만 계산합니다. get(doc,key)로 지금 값을 읽습니다 */
+function clChanges(rows,get){const want=new Map;
+  for(const r of rows){const t=String(r[3]??'').trim().slice(0,100);if(!t)continue;for(const[w,k,i]of clSlots(r))want.set(w+'|'+k,[w,k,i,t])}
+  const ch=[];let n=0;
+  for(const[w,k,i,t]of want.values()){const mark=get(i,k);if(mark===t)continue;const cur=get(w,k)??'';
+    if(cur===''||cur===mark||cur===t){if(cur!==t){ch.push([w,k,t]);n++}}ch.push([i,k,t])}
+  return{ch,n}}
+let CL={at:0,n:0,err:'',busy:false};
+const clOk=u=>/^https:\/\/script\.google\.com\/macros\/(a\/[^/]+\/)?s\/[\w-]+\/exec$/.test(u||'');
+const clKey=()=>S.get('cfg','cl_key')||'';
+async function clFetch(u){const r=await fetch(u+'?key='+encodeURIComponent(clKey())+'&t='+Date.now(),{cache:'no-store',redirect:'follow'});
+  if(!r.ok)throw new Error('http');let j;try{j=await r.json()}catch{throw new Error('json')}if(!j.ok)throw new Error('key');if(!Array.isArray(j.rows))throw new Error('json');return j.rows}
+async function clPull(manual){const u=S.get('cfg','cl_url');if(!u||cloud!='on'||!ready||CL.busy)return clShow();CL.busy=true;
+  try{const rows=await clFetch(u),{ch,n}=clChanges(rows,(d,k)=>S.get(d,k));if(ch.length)S.apply(ch,'quiet');CL={at:Date.now(),n,err:'',busy:false,rows:rows.length};
+    if(n&&!manual)toast(`Claude가 적은 기록 ${n}칸을 실행에 채웠습니다.`);if(manual)toast(n?`${n}칸을 새로 채웠습니다.`:'새로 채울 칸이 없습니다.')}
+  catch(e){CL={...CL,busy:false,err:e.message};if(manual)toast(clErr())}
+  clShow()}
+const clErr=()=>({key:'열쇠가 맞지 않습니다. ‘스크립트 복사’로 다시 붙여 넣고 새 버전으로 배포해 주세요.',json:'웹 앱 주소가 맞는지, 액세스 권한이 ‘모든 사용자’인지 확인해 주세요.'})[CL.err]||'가져오지 못했습니다. 인터넷 연결과 웹 앱 주소를 확인해 주세요.';
+function clShow(){const el=$('#clMsg');if(!el)return;const u=S.get('cfg','cl_url'),on=cloud=='on';
+  if(document.activeElement!=$('#clUrl'))$('#clUrl').value=u||'';
+  $('#clSave').disabled=$('#clCode').disabled=!on;$('#clNow').disabled=$('#clOff').disabled=!on||!u;$('#clHow').open=!u;
+  el.textContent=!on?'로그인한 뒤 연결할 수 있습니다.':!u?'아직 연결하지 않았습니다.':CL.err?clErr():CL.at?`연결됨. ${new Date(CL.at).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}에 확인했고, 이번에 ${CL.n}칸을 채웠습니다.`:'연결됨. 곧 가져옵니다.'}
+const clScript=k=>`/** @OnlyCurrentDoc */
+// 2027 목표실적 사이트가 이 시트의 기록을 읽어 가는 스크립트입니다.
+// 첫 번째 탭의 A~D열(날짜, 시작, 끝, 내용)을 마지막 500줄까지 돌려줍니다. 1행은 제목 줄입니다.
+const KEY = '${k}';
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.key !== KEY) return out({ ok: false });
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0], n = sh.getLastRow();
+  if (n < 2) return out({ ok: true, rows: [] });
+  const from = Math.max(2, n - 499);
+  const rows = sh.getRange(from, 1, n - from + 1, 4).getDisplayValues().filter(r => r[0] && r[3]);
+  return out({ ok: true, rows: rows });
+}
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+`;
+$('#clCode').onclick=async()=>{if(!clKey()){const A='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint32Array(24));S.apply([['cfg','cl_key',[...r].map(x=>A[x%A.length]).join('')]],'quiet')}
+  const t=clScript(clKey()),a=$('#clText');try{await navigator.clipboard.writeText(t);a.hidden=true;toast('스크립트를 복사했습니다. Apps Script 편집 칸에 붙여 넣으세요.')}catch{a.hidden=false;a.value=t;a.focus();a.select();toast('아래 내용을 직접 복사해 주세요.')}};
+$('#clSave').onclick=async()=>{const u=$('#clUrl').value.trim();if(!clOk(u))return toast('script.google.com/macros/s/…/exec 형태의 웹 앱 URL을 붙여 넣어 주세요.');if(!clKey())return toast('먼저 ‘스크립트 복사’로 스크립트를 붙여 넣고 배포해 주세요.');
+  const b=$('#clSave');b.disabled=true;try{await clFetch(u);S.apply([['cfg','cl_url',u]],'quiet');CL={at:0,n:0,err:'',busy:false};toast('연결했습니다. 기록을 가져옵니다.');clPull()}catch(e){CL.err=e.message;toast(clErr());clShow()}finally{b.disabled=false}};
+$('#clNow').onclick=()=>clPull(true);
+$('#clOff').onclick=()=>{S.apply([['cfg','cl_url','']],'quiet');CL={at:0,n:0,err:'',busy:false};clShow();toast('연결을 끊었습니다. 이미 채운 칸은 그대로 남습니다.')};
+setInterval(()=>{if(!document.hidden)clPull()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-CL.at>30000)clPull()});
 
 /* ---------- 그리기 ---------- */
 function render(){for(const s of['week','month','stats','template','keywords','admin','setup'])$('#v-'+s).hidden=s!=V.tab;$$('nav a').forEach(a=>a.hash=='#'+V.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#tip').hidden=true;
@@ -1055,6 +1127,7 @@ function route(){const h=location.hash.slice(1),t=['week','month','stats','templ
 addEventListener('hashchange',route);
 /* ---------- 업데이트 소식: 사용자가 알 만한 변경을 올릴 때마다 맨 위에 한 줄 추가합니다. 버전 번호는 줄 수로 자동으로 매겨집니다 ---------- */
 const NEWS=[
+  ['2027-01-02',['‘키워드·백업’ 화면에 ‘Claude 기록 가져오기’가 생겼습니다. 구글 시트에 적힌 시간별 기록을 실행 칸에 자동으로 채웁니다. 직접 적은 칸은 바꾸지 않습니다.']],
   ['2027-01-02',['화면이 좁으면 표를 좌우로 밀어 볼 수 있습니다. 칸이 다시 넓어졌고, 시간은 왼쪽에 남아 있습니다.','휴대폰에서도 ‘나란히’를 쓸 수 있습니다.']],
   ['2027-01-02',['표 안에서 따로 움직이던 스크롤을 없앴습니다. 이제 화면만 위아래로 밀면 됩니다.','표의 줄과 글자를 줄였습니다.','분류·추천 버튼과 날짜는 표를 내려도 화면 위에 남아 있습니다.']],
   ['2026-12-31',['업데이트된 뒤 처음 접속하면 버전 번호와 바뀐 내용을 창으로 보여 줍니다.']],
