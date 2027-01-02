@@ -383,7 +383,7 @@ table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;
 const FB={"apiKey":"AIzaSyA1tWtoJI5yjznmFAfn8qE-RFh8rtXGsCY","authDomain":"goal-tracker-b184d.firebaseapp.com","projectId":"goal-tracker-b184d","storageBucket":"goal-tracker-b184d.firebasestorage.app","messagingSenderId":"378326606923","appId":"1:378326606923:web:513bdd26cc1000b72359ce"};/*CFG*/
 /* 설정을 담아 다시 저장할 원본. 미리보기 프로그램이나 확장 프로그램이 끼워 넣은 코드는 뺍니다 */
 const SRC=FB?'':(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('head script,head style[id],body>script:not(:last-of-type)').forEach(x=>x.remove());c.querySelector('body').removeAttribute('id');return '<!DOCTYPE html>\n'+c.outerHTML})();
-const VER='20270102.233854';/*VER*/
+const VER='20270102.234159';/*VER*/
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* ---------- 달력 ---------- */
@@ -1077,13 +1077,16 @@ function clChanges(rows,get){const want=new Map;
   for(const[w,k,i,t]of want.values()){const mark=get(i,k);if(mark===t)continue;const cur=get(w,k)??'';
     if(cur===''||cur===mark||cur===t){if(cur!==t){ch.push([w,k,t]);n++}}ch.push([i,k,t])}
   return{ch,n}}
-let CL={at:0,n:0,err:'',busy:false};
+let CL={at:0,n:0,err:'',busy:false},clLast='';
 const clOk=u=>/^https:\/\/script\.google\.com\/macros\/(a\/[^/]+\/)?s\/[\w-]+\/exec$/.test(u||'');
 const clKey=()=>S.get('cfg','cl_key')||'';
 async function clFetch(u){const r=await fetch(u+'?key='+encodeURIComponent(clKey())+'&t='+Date.now(),{cache:'no-store',redirect:'follow'});
   if(!r.ok)throw new Error('http');let j;try{j=await r.json()}catch{throw new Error('json')}if(!j.ok)throw new Error('key');if(!Array.isArray(j.rows))throw new Error('json');return j.rows}
 async function clPull(manual){const u=S.get('cfg','cl_url');if(!u||cloud!='on'||!ready||!owner||CL.busy)return clShow();CL.busy=true;
-  try{const rows=await clFetch(u),{ch,n}=clChanges(rows,(d,k)=>S.get(d,k));if(ch.length)S.apply(ch,'quiet');CL={at:Date.now(),n,err:'',busy:false,rows:rows.length};
+  try{const rows=await clFetch(u),sig=u+'\n'+JSON.stringify(rows);
+    /* 시트가 지난번과 같으면 칸을 살피지 않고 끝냅니다. 바뀐 때만 칸을 채우고 계정에 저장합니다 */
+    if(sig===clLast&&!manual){CL={...CL,at:Date.now(),n:0,err:'',busy:false};clPush();return clShow()}
+    const{ch,n}=clChanges(rows,(d,k)=>S.get(d,k));if(ch.length)S.apply(ch,'quiet');clLast=sig;CL={...CL,at:Date.now(),n,err:'',busy:false,rows:rows.length};
     if(n&&!manual)toast(`Claude가 적은 기록 ${n}칸을 실행에 채웠습니다.`);clPush();if(manual)toast(n?`${n}칸을 새로 채웠습니다.`:'새로 채울 칸이 없습니다.')}
   catch(e){CL={...CL,busy:false,err:e.message};if(manual)toast(clErr())}
   clShow()}
@@ -1147,7 +1150,7 @@ $('#clSave').onclick=async()=>{const u=$('#clUrl').value.trim();if(!clOk(u))retu
   const b=$('#clSave');b.disabled=true;try{await clFetch(u);S.apply([['cfg','cl_url',u]],'quiet');CL={at:0,n:0,err:'',busy:false};toast('연결했습니다. 기록을 가져옵니다.');clPull()}catch(e){CL.err=e.message;toast(clErr());clShow()}finally{b.disabled=false}};
 $('#clNow').onclick=()=>clPull(true);
 $('#clOff').onclick=()=>{S.apply([['cfg','cl_url','']],'quiet');CL={at:0,n:0,err:'',busy:false};clShow();toast('연결을 끊었습니다. 이미 채운 칸은 그대로 남습니다.')};
-/* Claude가 답을 받자마자 시트에 적으므로(주인 요청) 화면이 보이는 동안 1분마다 읽고, 화면으로 돌아오면 바로 읽습니다. 운영자 계정만 읽으니 웹 앱 호출은 기기당 많아야 1분에 한 번입니다 */
+/* Claude가 답을 받자마자 시트에 적으므로(주인 요청) 화면이 보이는 동안 1분마다 시트가 바뀌었는지 보고(바뀐 때만 칸을 채움), 화면으로 돌아오면 바로 읽습니다. 운영자 계정만 읽으니 웹 앱 호출은 기기당 많아야 1분에 한 번입니다 */
 setInterval(()=>{if(!document.hidden)clPull()},60000);
 const clBack=()=>{if(!document.hidden&&Date.now()-CL.at>5000)clPull()};
 document.addEventListener('visibilitychange',clBack);addEventListener('focus',clBack);
