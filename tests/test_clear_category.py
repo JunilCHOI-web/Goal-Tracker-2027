@@ -9,7 +9,7 @@ with sync_playwright() as p:
     P=dev(viewport=dict(width=1400,height=900));B='#v-week [data-clear]'
     def put(r,t):cell(P,r,0).click();P.keyboard.type(t);P.keyboard.press('Enter')
     put(8,'강이');P.click('#v-week [data-cat=share]');print('오타 분류',st(P,8,0));P.click(B);P.wait_for_timeout(100);print('바로 지우기',st(P,8,0),ts(P))
-    P.click('#v-week [data-cat=inv]');cell(P,8,0).click();P.click(B);print('칸 골라 지우기',st(P,8,0));P.click('#v-week [data-act=undo]');print('되돌리기',st(P,8,0));P.click('#v-week [data-act=redo]')
+    P.click('#v-week [data-cat=inv]');cell(P,8,0).click();P.click(B);print('칸 골라 지우기',st(P,8,0));P.click('#v-week [data-act=undo]');print('되돌리기',st(P,8,0));cell(P,8,0).click();P.keyboard.press('Control+y')
     P.click(B);P.wait_for_timeout(100);print('분류 없는 칸',st(P,8,0),ts(P))
     cell(P,20,3).click();P.click(B);P.wait_for_timeout(100);print('빈 칸',ts(P))
     put(9,'독서모임');put(10,'독서');cell(P,9,0).click();P.click(B);P.wait_for_timeout(100);print('독서모임',st(P,9,0),ts(P));P.click('#v-week [data-act=undo]')
